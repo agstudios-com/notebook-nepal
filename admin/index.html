@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Notebook Nepal admin</title>
+<style>body{margin:0 auto;max-width:720px;padding:20px;font-family:system-ui,sans-serif;background:#F9FAFB;color:#111827}h1,h2{color:#2563EB}.row{background:#fff;border:1px solid #E5E7EB;border-radius:10px;padding:12px;margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row span{flex:1;min-width:200px;white-space:pre-wrap;overflow-wrap:anywhere}button,input{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #E5E7EB}button{background:#F59E0B;color:#111827;border:0;font-weight:700;cursor:pointer}input[type=number]{width:80px}#msg{position:sticky;top:0;background:#fff;font-weight:700;overflow-wrap:anywhere}</style></head><body>
+<h1>Admin</h1><p id="msg" role="status"></p>
+<form id="login" class="row"><input id="email" type="email" placeholder="Admin email" required><input id="pass" type="password" placeholder="Password" required><button>Sign in</button></form>
+<div id="panel" hidden>
+<button id="out">Sign out</button>
+<h2>Tools</h2>
+<form id="code" class="row"><span>New gift code</span><input id="points" type="number" min="1" max="100" value="5"><button>Create</button></form>
+<form id="reset" class="row"><span>Reset a student's password</span><input id="who" type="email" placeholder="Student email" required><button>Reset</button></form>
+<h2>Reports and complaints</h2><div id="reports"></div>
+<h2>Notes</h2><div id="notes"></div>
+<h2>Comments</h2><div id="comments"></div>
+<h2>Topic requests</h2><div id="requests"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),el=(t,p)=>Object.assign(document.createElement(t),p);
+const say=m=>$('msg').textContent=m;
+async function api(a,data){const o={credentials:'same-origin'};if(data){const f=new FormData();for(const k in data)f.append(k,data[k]);Object.assign(o,{method:'POST',body:f,headers:{'X-NN':'1'}});}
+const r=await fetch('/api/index.php?a='+a,o),j=await r.json().catch(()=>({error:'The server did not answer correctly.'}));if(!r.ok||j.error){const e=new Error(j.error);e.status=r.status;throw e;}return j;}
+const run=fn=>async e=>{if(e)e.preventDefault();try{await fn(e);}catch(x){say(x.message);}};
+function del(label,fn){return el('button',{type:'button',textContent:label,onclick:run(async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to delete';return;}await fn();await load();})});}
+function fill(box,items,make){box.innerHTML='';if(!items.length)box.textContent='Nothing here.';items.forEach(x=>{const row=el('div',{className:'row'});make(row,x);box.append(row);});}
+async function load(){const d=await api('admin_state');$('login').hidden=true;$('panel').hidden=false;
+fill($('notes'),d.notes,(row,n)=>{const left=10-n.admin_given,num=el('input',{type:'number',min:1,max:left,value:left?1:0,ariaLabel:'Appreciations to add'});
+const view=el('span',{textContent:`${n.title} (class ${n.class}, ${n.appreciations} appreciations)\nby ${n.owner}, ${n.email}\n`});
+for(let i=1;i<=n.pages;i++)view.append(el('a',{href:`/api/index.php?a=image&kind=page&id=${n.id}&n=${i}`,target:'_blank',textContent:`Page ${i} `}));
+row.append(view,num,el('button',{textContent:'Give',disabled:!left,onclick:run(async()=>{await api('admin_give',{id:n.id,amount:num.value});await load();})}),del('Delete note',()=>api('admin_delete_note',{id:n.id})));});
+fill($('reports'),d.reports,(row,r)=>row.append(el('span',{textContent:`${r.kind}, ${new Date(r.created*1000).toLocaleString()}\n${r.body}`}),del('Remove',()=>api('admin_remove',{type:'report',id:r.id}))));
+fill($('comments'),d.comments,(row,c)=>row.append(el('span',{textContent:`${c.title}\n${c.email}: ${c.text}`}),del('Delete',()=>api('admin_remove',{type:'comment',id:c.id}))));
+fill($('requests'),d.requests,(row,r)=>row.append(el('span',{textContent:`Class ${r.class}: ${r.title}\n${r.detail||''}`}),del('Delete',()=>api('admin_remove',{type:'request',id:r.id}))));}
+$('login').onsubmit=run(async()=>{await api('admin_login',{email:$('email').value,password:$('pass').value});say('');$('pass').value='';await load();});
+$('out').onclick=run(async()=>{await api('logout',{});location.reload();});
+$('code').onsubmit=run(async()=>{const r=await api('admin_code',{points:$('points').value});say('Copy this code now, it is shown only once: '+r.code);});
+$('reset').onsubmit=run(async()=>{const r=await api('admin_password',{email:$('who').value});say('Temporary password, send it to the student: '+r.password);});
+load().catch(e=>{if(e.status!==403)say(e.message);});
+</script></body></html>
