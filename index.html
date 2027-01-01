@@ -1900,6 +1900,54 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
 .referral-row { display: flex; gap: 8px; align-items: center; }
 .referral-row .field { font-size: 12px; min-width: 0; flex: 1; }
 .empty-notes-cta { display: grid; gap: 12px; justify-items: center; }
+
+/* Nice upload zones & thumbnails */
+.upload-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.upload-label-row label { margin: 0 !important; }
+.upload-meta { font-size: 11px; font-weight: 700; color: var(--muted); background: #f3eee8; padding: 3px 9px; border-radius: 999px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 58%; }
+.upload-zone { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px dashed #d5cbc0; border-radius: 12px; background: #fbf8f4; cursor: pointer; transition: border-color .18s, background .18s, transform .15s; margin: 0 !important; text-transform: none !important; letter-spacing: 0 !important; }
+.upload-zone:hover { border-color: var(--accent); background: #fff; }
+.upload-zone.has-file { border-style: solid; border-color: var(--green); background: var(--green-soft); }
+.upload-zone-icon { width: 40px; height: 40px; border-radius: 10px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; font-size: 19px; flex: 0 0 40px; }
+.upload-zone-text { display: grid; gap: 2px; min-width: 0; }
+.upload-zone-text strong { font-size: 13px; color: var(--ink); font-weight: 700; }
+.upload-zone-text small { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+.preview-image { margin-top: 10px; border-radius: 10px; border: 1px solid var(--line); max-height: 220px; width: 100%; object-fit: cover; }
+.thumb { position: relative; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(41,54,75,.06); }
+.thumb-num { position: absolute; left: 5px; bottom: 5px; background: rgba(41,54,75,.82); color: #fff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; pointer-events: none; z-index: 1; }
+.thumb.add { border-style: dashed; border-color: #d5cbc0; background: #fbf8f4; color: var(--accent); font-size: 24px; transition: border-color .18s, background .18s; }
+.thumb.add:hover { border-color: var(--accent); background: #fff; }
+
+/* Mobile layout polish */
+@media (max-width: 640px) {
+  .wrap { width: min(100% - 24px, 1160px); }
+  .nav { padding: 10px 0 !important; gap: 8px !important; align-items: center !important; }
+  .nav .nav-actions { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 6px !important; width: auto !important; margin-left: auto !important; }
+  .nav .nav-actions .icon-btn,
+  .nav .nav-actions [aria-label="Redeem a gift code"] { width: 36px !important; height: 36px !important; min-width: 36px !important; padding: 0 !important; display: inline-grid !important; place-items: center !important; }
+  .nav .nav-actions #lang-toggle { width: auto !important; padding: 0 10px !important; height: 36px !important; font-size: 12px !important; }
+  .nav .nav-actions #auth-btn,
+  .nav .nav-actions #profile-btn,
+  .nav .nav-actions #signout-btn { height: 36px !important; padding: 0 10px !important; font-size: 12px !important; white-space: nowrap !important; }
+  .nav .nav-mid { width: 100% !important; order: 3 !important; display: flex !important; gap: 6px !important; align-items: stretch !important; }
+  .nav .nav-mid .btn { flex: 1 !important; padding: 9px 10px !important; font-size: 12px !important; border-radius: 10px !important; white-space: nowrap !important; }
+  .nav .nav-mid .points-badge { padding: 0 10px !important; display: inline-flex !important; align-items: center !important; font-size: 11px !important; }
+  .overlay { padding: 10px !important; align-items: flex-end !important; }
+  .dialog { width: 100% !important; max-height: 92vh !important; border-radius: 16px 16px 12px 12px !important; }
+  .dialog-head { padding: 14px 16px !important; }
+  .dialog-body { padding: 16px !important; }
+  .referral-row { flex-direction: column; align-items: stretch; }
+  .referral-row .btn { width: 100%; }
+  .form-actions { flex-direction: column-reverse; }
+  .form-actions .btn { width: 100%; }
+  .dialog-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+  .dialog-actions-left { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dialog-actions-left .like-btn { grid-column: 1 / -1; }
+  .dialog-actions > .btn { width: 100%; }
+  .upload-zone { padding: 12px; }
+  .pending-attachments { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .pending-attachments .thumb { width: 100% !important; aspect-ratio: 3 / 4 !important; height: auto !important; }
+}
 .study-doodles {
   position: fixed;
   inset: 0;
@@ -2046,6 +2094,16 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           </span>
           <button
             class="btn btn-quiet icon-btn"
+            id="install-app-btn"
+            type="button"
+            aria-label="Install app"
+            title="Install app"
+            hidden
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          </button>
+          <button
+            class="btn btn-quiet icon-btn"
             id="lang-toggle"
             type="button"
             aria-label="Change language"
@@ -2145,9 +2203,6 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         <div class="footer-links">
           <button class="footer-link" type="button" id="open-terms-footer">
             Terms &amp; Conditions
-          </button>
-          <button class="btn btn-quiet btn-sm" type="button" id="install-app-btn" hidden>
-            ↓ Install App
           </button>
           <span>Share knowledge. Build understanding.</span>
         </div>
@@ -2318,16 +2373,29 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             </div>
 
             <div class="form-row">
-              <label for="image-input">Cover image *</label>
-              <input class="field" id="image-input" type="file" accept="image/png,image/jpeg,image/webp" required />
-              <div class="hint">Choose a clear cover image for your handwritten notes.</div>
+              <div class="upload-label-row">
+                <label for="image-input">Cover image *</label>
+                <span class="upload-meta" id="cover-meta">No file selected</span>
+              </div>
+              <label class="upload-zone" for="image-input" id="cover-zone">
+                <input class="sr-only" id="image-input" type="file" accept="image/png,image/jpeg,image/webp" />
+                <span class="upload-zone-icon" aria-hidden="true">🖼️</span>
+                <span class="upload-zone-text"><strong>Tap to choose cover image</strong><small>JPG, PNG or WebP — auto-compressed</small></span>
+              </label>
               <img id="image-preview" class="preview-image" alt="Selected cover image preview" />
             </div>
 
             <div class="form-row">
-              <label for="attachments-input">Handwritten note pages *</label>
-              <input class="field" id="attachments-input" type="file" multiple accept="image/png,image/jpeg,image/webp" required />
-              <div class="hint">Upload one image per page. Select multiple images to publish all pages together. Each page costs 1 point to download.</div>
+              <div class="upload-label-row">
+                <label for="attachments-input">Handwritten note pages *</label>
+                <span class="upload-meta" id="pages-count-badge">0 / 18 pages</span>
+              </div>
+              <label class="upload-zone" for="attachments-input" id="pages-zone">
+                <input class="sr-only" id="attachments-input" type="file" multiple accept="image/png,image/jpeg,image/webp" />
+                <span class="upload-zone-icon" aria-hidden="true">📄</span>
+                <span class="upload-zone-text"><strong>Tap to add note pages</strong><small>Select one or multiple photos (up to 18 pages)</small></span>
+              </label>
+              <div class="hint">Each page costs 1 point to download.</div>
               <div class="pending-attachments" id="pending-attachments" aria-live="polite"></div>
 <div id="zip-box" hidden><label for="zip-quality">Image quality</label> <output id="zip-q">75%</output>
 <input type="range" id="zip-quality" min="40" max="95" value="75">
@@ -2886,21 +2954,38 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       }
       const drawRequests=()=>{const box=$('requests-list');box.hidden=!requests.length;box.innerHTML='';requests.forEach(x=>box.append(el('div',{className:'request-item',textContent:`Wanted, class ${x.cl}: ${x.title}${x.detail?' ('+x.detail+')':''}`})));};
 
-      on('image-input','change',()=>{selectedCover=$('image-input').files?.[0]||null;const p=$('image-preview');if(p.dataset.url)URL.revokeObjectURL(p.dataset.url);
-        if(selectedCover){p.dataset.url=URL.createObjectURL(selectedCover);p.src=p.dataset.url;}else{p.removeAttribute('src');delete p.dataset.url;}});
+      on('image-input','change',()=>{
+        selectedCover=$('image-input').files?.[0]||null;
+        const p=$('image-preview'),cm=$('cover-meta');
+        if(p.dataset.url)URL.revokeObjectURL(p.dataset.url);
+        if(selectedCover){
+          p.dataset.url=URL.createObjectURL(selectedCover);
+          p.src=p.dataset.url;
+          p.style.display='block';
+          if(cm)cm.textContent=`${selectedCover.name} · ${Math.max(1,Math.round(selectedCover.size/1024))} KB`;
+          $('cover-zone')?.classList.add('has-file');
+        }else{
+          p.removeAttribute('src');
+          p.style.display='none';
+          delete p.dataset.url;
+          if(cm)cm.textContent='No file selected';
+          $('cover-zone')?.classList.remove('has-file');
+        }
+      });
       // Publish
       on('upload-form','submit',act('publish',async()=>{
         if(needLogin())return;
         if(!$('upload-rights-checkbox').checked||!$('upload-privacy-checkbox').checked){form.reportValidity();toast('Please confirm content ownership and accept the Terms.');return;}
-        if(!selectedCover||!selectedPages.length){form.reportValidity();toast('Add a cover image and at least one handwritten page.');return;}
+        if(!selectedCover){toast('Please select a cover image first.');$('cover-zone')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
+        if(!selectedPages.length){toast('Please add at least one handwritten note page.');$('pages-zone')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
         if(selectedPages.length>18){toast('A note can have at most 18 pages.');return;}
-        const btn=$('publish-btn');btn.disabled=true;btn.textContent='Saving…';
+        const btn=$('publish-btn');btn.disabled=true;btn.textContent='Compressing & uploading…';
         try{
           const fd=new FormData();fd.append('consent','yes');fd.append('title',$('note-title-input').value);fd.append('className',$('class-input').value);
           fd.append('description',$('preview-input').value);fd.append('keywords',$('keywords-input').value);
           fd.append('cover',await shrink(selectedCover));for(const f of selectedPages)fd.append('pages[]',await shrink(f));
           await api('publish',fd);
-          form.reset();selectedCover=null;selectedPages=[];$('image-preview').removeAttribute('src');hide(overlay);
+          form.reset();selectedCover=null;selectedPages=[];const p=$('image-preview');p.removeAttribute('src');p.style.display='none';if($('cover-meta'))$('cover-meta').textContent='No file selected';$('cover-zone')?.classList.remove('has-file');hide(overlay);
           await refresh();toast('Your handwritten note was published. +1 point earned.');
         }finally{btn.disabled=false;btn.textContent='Publish note (+1 pt)';}
       }));
@@ -3004,14 +3089,39 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           if(out.size<=204800)break;}
         bmp.close();return new File([out],file.name.replace(/\.\w+$/,'')+(out.type==='image/webp'?'.webp':'.jpg'),{type:out.type});}
       // Page picker and full-screen preview
-      let urls=[];const url=f=>{const u=URL.createObjectURL(f);urls.push(u);return u;};      function drawPages(){urls.forEach(URL.revokeObjectURL);urls=[];const box=$('pending-attachments');box.innerHTML='';
-        selectedPages.forEach((f,i)=>{const w=el('div',{className:'thumb'});w.append(el('img',{src:url(f),alt:'Page '+(i+1),onclick:full}),el('button',{type:'button',textContent:'×',ariaLabel:'Remove page',onclick:()=>{selectedPages.splice(i,1);drawPages();}}));box.append(w);});
-        box.append(el('button',{type:'button',className:'thumb add',textContent:'+',ariaLabel:'Add more pages',onclick:()=>$('attachments-input').click()}));
-        if((selectedPages.length||selectedCover)&&$('full-preview'))box.append(el('button',{type:'button',className:'btn btn-quiet',textContent:'Preview full screen',onclick:full}));}
+      let urls=[];const url=f=>{const u=URL.createObjectURL(f);urls.push(u);return u;};
+      function drawPages(){
+        urls.forEach(URL.revokeObjectURL);urls=[];
+        const box=$('pending-attachments');box.innerHTML='';
+        const badge=$('pages-count-badge');
+        if(badge)badge.textContent=`${selectedPages.length} / 18 ${selectedPages.length===1?'page':'pages'}`;
+        $('pages-zone')?.classList.toggle('has-file',selectedPages.length>0);
+        selectedPages.forEach((f,i)=>{
+          const w=el('div',{className:'thumb'});
+          w.append(
+            el('span',{className:'thumb-num',textContent:String(i+1)}),
+            el('img',{src:url(f),alt:'Page '+(i+1),onclick:full}),
+            el('button',{type:'button',textContent:'×',ariaLabel:'Remove page '+(i+1),onclick:()=>{selectedPages.splice(i,1);drawPages();}})
+          );
+          box.append(w);
+        });
+        if(selectedPages.length<18){
+          box.append(el('button',{type:'button',className:'thumb add',textContent:'+',ariaLabel:'Add more pages',title:'Add more pages',onclick:()=>$('attachments-input').click()}));
+        }
+        if((selectedPages.length||selectedCover)&&$('full-preview'))box.append(el('button',{type:'button',className:'btn btn-quiet',textContent:'Preview full screen',onclick:full}));
+      }
       function full(){const v=$('full-preview'),body=$('full-body');if(!v||!body)return;body.innerHTML='';body.append(el('h2',{textContent:$('note-title-input').value||'Untitled note'}),el('p',{textContent:$('preview-input').value}));[selectedCover,...selectedPages].filter(Boolean).forEach(f=>body.append(el('img',{src:url(f),alt:'Preview'})));v.showModal();}
       on('full-close','click',()=>$('full-preview').close());
-      on('attachments-input','change',e=>{selectedPages.push(...e.target.files);e.target.value='';drawPages();});on('image-input','change',drawPages);
-      form.addEventListener('reset',()=>setTimeout(drawPages));drawPages();
+      on('attachments-input','change',e=>{
+        const incoming=[...e.target.files];
+        const room=Math.max(0,18-selectedPages.length);
+        if(incoming.length>room)toast(`Only the first ${room} page(s) were added (max 18).`);
+        selectedPages.push(...incoming.slice(0,room));
+        e.target.value='';
+        drawPages();
+      });
+      on('image-input','change',drawPages);
+      form.addEventListener('reset',()=>setTimeout(()=>{selectedPages=[];selectedCover=null;drawPages();}));drawPages();
       on('share-note-btn','click',async()=>{
         if(!activeNote)return;
         const shareUrl=`${location.origin}/?note=${encodeURIComponent(activeNote.id)}`;
