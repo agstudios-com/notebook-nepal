@@ -6,25 +6,56 @@
     <meta name="theme-color" content="#fbf8f4" />
     <meta
       name="description"
-      content="Notebook Nepal is a student-powered library for sharing and discovering study notes."
+      content="Free handwritten SEE, NEB, Class 8, 9, 10, 11 & 12 study notes in Nepal. Share notes on Notebook Nepal, earn points, and download exam revision guides."
+    />
+    <meta
+      name="keywords"
+      content="Notebook Nepal, SEE notes Nepal, NEB notes, Class 10 notes, Class 11 notes, Class 12 notes, handwritten notes Nepal, study notes Nepal, Class 8 notes, Class 9 notes"
     />
     <title>Notebook Nepal — Student Notes Library</title>
-    <!--
-      REAL SIGN-IN CONFIGURATION (site owner):
-      Before the Firebase module at the end of this file, define:
-      window.NOTEBOOK_FIREBASE_CONFIG = {
-        apiKey: "YOUR_FIREBASE_WEB_API_KEY",
-        authDomain: "YOUR_PROJECT.firebaseapp.com",
-        projectId: "YOUR_PROJECT_ID",
-        appId: "YOUR_WEB_APP_ID"
-      };
-      Then enable Email/Password and Google providers in Firebase Authentication and
-      add the deployed HTTPS hostname to Firebase Authentication > Authorized domains.
-      Do not put private service-account keys in this public HTML file.
-    -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7364564743267391"
+      crossorigin="anonymous"></script>
+    <link rel="canonical" href="https://notebooknepal.xyz/" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Notebook Nepal" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Notebook Nepal" />
+    <meta property="og:title" content="Notebook Nepal — Student Notes Library" />
+    <meta property="og:description" content="Free handwritten SEE, NEB, Class 8–12 study notes in Nepal. Share notes, earn points, and revise together on Notebook Nepal." />
+    <meta property="og:url" content="https://notebooknepal.xyz/" />
+    <meta property="og:image" content="https://notebooknepal.xyz/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Notebook Nepal — Student Notes Library" />
+    <meta name="twitter:description" content="Free handwritten SEE, NEB, Class 8–12 study notes in Nepal. Share notes, earn points, and revise together on Notebook Nepal." />
+    <meta name="twitter:image" content="https://notebooknepal.xyz/icon-512.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Notebook Nepal",
+            "url": "https://notebooknepal.xyz/",
+            "logo": "https://notebooknepal.xyz/icon-512.png",
+            "email": "support@notebooknepal.xyz"
+          },
+          {
+            "@type": "WebSite",
+            "name": "Notebook Nepal",
+            "url": "https://notebooknepal.xyz/"
+          }
+        ]
+      }
+    </script>
     <script>
-      // PASTE YOUR FIREBASE WEB CONFIG HERE (see SETUP.md). While this is null the site runs in demo mode.
-      window.NOTEBOOK_FIREBASE_CONFIG = null;
+      // OWNER DETAILS shown in the policies. Server settings are in api/config.php on your PHP hosting.
+      window.NN_OWNER = { name: 'AgStudios', email: 'support@notebooknepal.xyz' };
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1853,7 +1884,22 @@ footer,.footer-inner{padding-top:8px;padding-bottom:8px;margin-top:0}
 <style id="study-doodles-background-fix">
 /* Decorative study icons: a visible, fixed wallpaper layer behind the interface. */
 body { isolation: isolate; position: relative; }
-body > :not(.study-doodles) { position: relative; z-index: 2; }
+body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: relative; z-index: 2; }
+.overlay { position: fixed; inset: 0; z-index: 40; }
+.overlay.overlay-top { z-index: 50; }
+.overlay:not(.open) { display: none; }
+.overlay.open { display: flex; }
+.toast { position: fixed; z-index: 60; }
+.password-wrap { position: relative; }
+.password-wrap .field { padding-right: 44px; }
+.pw-toggle { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); font-size: 16px; padding: 4px 6px; border-radius: 6px; cursor: pointer; line-height: 1; }
+.pw-toggle:hover { color: var(--ink); background: var(--bg); }
+.referral-box { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.referral-box strong { font-size: 13px; color: var(--ink); }
+.referral-box .hint { margin: 4px 0 10px; }
+.referral-row { display: flex; gap: 8px; align-items: center; }
+.referral-row .field { font-size: 12px; min-width: 0; flex: 1; }
+.empty-notes-cta { display: grid; gap: 12px; justify-items: center; }
 .study-doodles {
   position: fixed;
   inset: 0;
@@ -2100,6 +2146,9 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
           <button class="footer-link" type="button" id="open-terms-footer">
             Terms &amp; Conditions
           </button>
+          <button class="btn btn-quiet btn-sm" type="button" id="install-app-btn" hidden>
+            ↓ Install App
+          </button>
           <span>Share knowledge. Build understanding.</span>
         </div>
       </div>
@@ -2112,7 +2161,7 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
       role="dialog"
       aria-modal="true"
       aria-labelledby="note-title"
-    >
+     hidden>
       <article class="dialog">
         <div class="dialog-head">
           <h2>Study note</h2>
@@ -2161,6 +2210,9 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
               </button>
               <button class="btn btn-quiet btn-sm" type="button" id="report-note-btn">
                  Report
+              </button>
+              <button class="btn btn-quiet btn-sm" type="button" id="share-note-btn">
+                Share link
               </button>
             </div>
             <button class="btn btn-primary" type="button" id="download-note">
@@ -2214,7 +2266,7 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
       role="dialog"
       aria-modal="true"
       aria-labelledby="upload-heading"
-    >
+     hidden>
       <section class="dialog">
         <div class="dialog-head">
           <h2 id="upload-heading">Share your notes</h2>
@@ -2315,7 +2367,7 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
       role="dialog"
       aria-modal="true"
       aria-labelledby="request-heading"
-    >
+     hidden>
       <section class="dialog dialog-narrow">
         <div class="dialog-head">
           <h2 id="request-heading">Request a topic</h2>
@@ -2367,7 +2419,7 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
       role="dialog"
       aria-modal="true"
       aria-labelledby="report-heading"
-    >
+     hidden>
       <section class="dialog dialog-narrow">
         <div class="dialog-head">
           <h2 id="report-heading">Report note</h2>
@@ -2414,6 +2466,7 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-heading"
+      hidden
     >
       <section class="dialog dialog-narrow">
         <div class="dialog-head">
@@ -2453,13 +2506,16 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
             </div>
             <div class="form-row">
               <label for="auth-password-input">Password *</label>
-              <input class="field" id="auth-password-input" type="password" minlength="8" required autocomplete="current-password" placeholder="At least 8 characters" />
+              <div class="password-wrap">
+                <input class="field" id="auth-password-input" type="password" minlength="8" required autocomplete="current-password" placeholder="At least 8 characters" />
+                <button class="pw-toggle" type="button" id="pw-toggle-btn" aria-label="Show password" aria-pressed="false" title="Show password">👁</button>
+              </div>
             </div>
             <div class="form-actions">
               <button class="btn btn-quiet" type="button" data-close="auth-overlay">Cancel</button>
               <button class="btn btn-primary" type="submit" id="auth-submit-btn">Sign in</button>
             </div>
-            <p class="hint" id="auth-status" role="status">Email and Google sign-in become active after the site owner connects a Firebase project and authorizes the deployed HTTPS domain.</p>
+            <p class="hint" id="auth-status" role="status"></p>
           </form>
         </div>
       </section>
@@ -2479,7 +2535,7 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
           <h4>5. Security and retention</h4><p>We use reasonable safeguards appropriate to the configured service, but no online service can guarantee absolute security. Data may be retained while an account or content remains active, or longer where needed for security, dispute handling, legal compliance, or backup recovery.</p>
           <h4>6. Your choices</h4><p>You should only publish information you are comfortable sharing. You may request correction or removal of content through the platform's available contact or reporting process. Deleting a note from the interface may not immediately remove backups or copies already downloaded by other users.</p>
           <h4>7. Children and student safety</h4><p>Students should use the service with appropriate parent, guardian, or school guidance where required. Do not share personal or confidential information. The platform is for educational sharing, not emergency or professional advice.</p>
-          <h4>8. Policy updates and contact</h4><p>This policy may be updated as Notebook Nepal's services change. The current version and effective date will be shown here. A production deployment should publish a monitored contact address for privacy requests before collecting real user data.</p>
+          <h4>8. Policy updates and contact</h4><p>This policy may be updated as Notebook Nepal's services change. The current version and effective date will be shown here. For privacy questions, account help, or content removal requests, contact us at <a href="mailto:support@notebooknepal.xyz">support@notebooknepal.xyz</a>.</p>
         </div>
       </section>
     </div>
@@ -2507,7 +2563,7 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
       role="dialog"
       aria-modal="true"
       aria-labelledby="terms-heading"
-    >
+     hidden>
       <section class="dialog">
         <div class="dialog-head">
           <h2 id="terms-heading">Terms &amp; Conditions</h2>
@@ -2639,7 +2695,7 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
       role="dialog"
       aria-modal="true"
       aria-labelledby="profile-name"
-    >
+     hidden>
       <section class="dialog">
         <div class="dialog-head">
           <h2>Student profile</h2>
@@ -2681,6 +2737,15 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
               <span id="profile-badge-count" class="count">0 earned</span>
             </div>
             <div class="badges-grid" id="profile-badges-grid"></div>
+          </div>
+
+          <div class="referral-box" id="referral-box" hidden>
+            <strong>Invite a friend (+1 pt)</strong>
+            <p class="hint">Share your invite link. When a friend creates an account with it, you earn +1 point.</p>
+            <div class="referral-row">
+              <input class="field" id="referral-link-input" type="text" readonly />
+              <button class="btn btn-primary btn-sm" type="button" id="copy-referral-btn">Copy link</button>
+            </div>
           </div>
 
           <div class="form-actions">
@@ -2737,245 +2802,235 @@ body > :not(.study-doodles) { position: relative; z-index: 2; }
 </style>
     <script>
     (() => {
-      const KEY='notebookNepalNotes_v1', POINTS_KEY='notebookNepalPoints_v2', DB_NAME='notebookNepalMedia', DB_STORE='images';
       const $=id=>document.getElementById(id), form=$('upload-form'), overlay=$('upload-overlay'), grid=$('notes-grid');
-      let notes=[]; let selectedCover=null; let selectedPages=[]; let dbPromise; let activeNote=null; let currentUserId='local-preview-user'; let userName=''; let mine=false;
-      try{notes=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(notes))notes=[];}catch{notes=[];}
-      let points=0; const DEMO=!window.NOTEBOOK_FIREBASE_CONFIG;
-      let appreciated=[];try{appreciated=JSON.parse(localStorage.getItem('notebookNepalAppreciated_v1')||'[]');}catch{appreciated=[];}
-      document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.protected-page'))e.preventDefault();});
-      document.addEventListener('dragstart',e=>{if(e.target.closest?.('.protected-page'))e.preventDefault();});
-      const openDB=()=>{if(!('indexedDB'in window))return Promise.reject(new Error('IndexedDB is not available.'));if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const r=indexedDB.open(DB_NAME,2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});return dbPromise;};
-      const putBlob=async(id,blob)=>{const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put({id,blob});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});};
-      const getBlob=async id=>{const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly'),r=tx.objectStore(DB_STORE).get(id);r.onsuccess=()=>resolve(r.result?.blob||null);r.onerror=()=>reject(r.error);});};
-      const save=()=>localStorage.setItem(KEY,JSON.stringify(notes));
-      const signedIn=()=>currentUserId!=='local-preview-user';const savePoints=()=>{if(!signedIn())return;localStorage.setItem(POINTS_KEY+':'+currentUserId,String(points));const el=$('user-points');if(el)el.textContent=points;const badge=$('points-badge');if(badge)badge.hidden=false;};
-      const pagePreviewCache=new Map();
-      let pendingPointDownloads=0;
-      async function getPageBlob(note,index){
-        const pageUrl=note.pageUrls?.[index];
-        if(pageUrl){const response=await fetch(pageUrl,{mode:'cors'});if(!response.ok)throw new Error(`Page ${index+1} could not be downloaded.`);return await response.blob();}
-        const id=note.pageIds?.[index];
-        if(!id)return null;
-        return await getBlob(id);
-      }
-      function makeWatermarkedPreview(blob){
-        return new Promise(resolve=>{
-          const objectUrl=URL.createObjectURL(blob),image=new Image();
-          image.onload=()=>{
-            try{
-              const canvas=document.createElement('canvas');canvas.width=1440;canvas.height=1080;
-              const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas is unavailable.');
-              ctx.fillStyle='#f6f3ed';ctx.fillRect(0,0,canvas.width,canvas.height);
-              const scale=Math.min(1320/image.naturalWidth,960/image.naturalHeight);
-              const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
-              ctx.drawImage(image,(canvas.width-width)/2,(canvas.height-height)/2,width,height);
-              ctx.save();ctx.translate(720,540);ctx.rotate(-Math.PI/7);ctx.font='700 34px sans-serif';ctx.fillStyle='rgba(155,48,65,.15)';ctx.textAlign='center';
-              for(let y=-1050;y<=1050;y+=190){for(let x=-1600;x<=1600;x+=520){ctx.fillText('NOTEBOOK NEPAL  •  PREVIEW',x,y);}}
-              ctx.restore();
-              resolve(canvas.toDataURL('image/jpeg',.78));
-            }catch(error){console.warn('Could not create watermarked preview:',error);resolve(null);}
-            finally{URL.revokeObjectURL(objectUrl);}
-          };
-          image.onerror=()=>{URL.revokeObjectURL(objectUrl);resolve(null);};
-          image.src=objectUrl;
-        });
-      }
-      async function getPagePreview(note,index){
-        const key=`${note.id}:${index}`;
-        if(pagePreviewCache.has(key))return pagePreviewCache.get(key);
-        try{
-          const blob=await getPageBlob(note,index);
-          if(blob){const preview=await makeWatermarkedPreview(blob);if(preview){pagePreviewCache.set(key,preview);return preview;}}
-        }catch(error){console.warn('Using protected display fallback for page preview:',error);}
-        const fallback=note.pageUrls?.[index]||null;
-        if(fallback)pagePreviewCache.set(key,fallback);
-        return fallback;
-      }
-      function downloadBlob(blob,note,index){
-        const safeTitle=(note.title||'handwritten-note').replace(/[^a-z0-9-_]+/gi,'-').replace(/^-|-$/g,'')||'handwritten-note';
-        const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':blob.type==='image/jpeg'?'jpg':'jpg';
-        const url=URL.createObjectURL(blob),a=document.createElement('a');
-        a.href=url;a.download=`${safeTitle}-page-${index+1}.${ext}`;document.body.appendChild(a);a.click();a.remove();
-        setTimeout(()=>URL.revokeObjectURL(url),4000);
-      }
-      async function downloadOnePage(note,index,button){
-        if(!note)return;
-        const own=note.ownerId===currentUserId;
-        if(!own&&needLogin())return;
-        if(!own&&points-pendingPointDownloads<1){toast('You need 1 point to download this page.');return;}
-        if(button)button.disabled=true;
-        if(!own)pendingPointDownloads++;
-        try{
-          const blob=await getPageBlob(note,index);
-          if(!blob)throw new Error('This page file is unavailable.');
-          downloadBlob(blob,note,index);
-          if(!own){points=Math.max(0,points-1);savePoints();toast('Page downloaded. 1 point spent.');}
-          else toast('Page downloaded.');
-        }catch(error){toast(error?.message||'The page could not be downloaded. No points were spent.');}
-        finally{if(!own)pendingPointDownloads=Math.max(0,pendingPointDownloads-1);if(button)button.disabled=false;}
-      }
-      async function openPagePreview(note,index){
-        $('page-preview-title').textContent=`${note.title} · Page ${index+1}`;
-        const stage=$('page-preview-stage'),image=$('page-preview-image');
-        stage.querySelector('.page-image-missing')?.remove();image.hidden=false;image.removeAttribute('src');image.alt=`Watermarked preview of page ${index+1} from ${note.title}`;
-        show($('page-preview-overlay'));
-        const source=await getPagePreview(note,index);
-        if(source){image.src=source;}else{
-          image.hidden=true;const placeholder=document.createElement('div');placeholder.className='page-image-missing';placeholder.textContent='Preview image unavailable.';stage.append(placeholder);
-        }
-      }
-      const fmt=size=>size<1024?`${size} B`:size<1048576?`${(size/1024).toFixed(1)} KB`:`${(size/1048576).toFixed(2)} MB`;
-      const show=(el)=>{if(el){el.hidden=false;el.classList.add('open');document.body.classList.add('modal-open');}};
-      const hide=el=>{if(el){el.classList.remove('open');el.hidden=true;if(!document.querySelector('.overlay.open'))document.body.classList.remove('modal-open');}};
-      const uploadOpen=()=>show(overlay);$('open-upload')?.addEventListener('click',uploadOpen);
-      document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide($(b.dataset.close))));
-      document.querySelectorAll('.overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)hide(el);}));
-      $('image-input')?.addEventListener('change',()=>{selectedCover=$('image-input').files?.[0]||null;const img=$('image-preview');if(img){if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);if(selectedCover){img.dataset.url=URL.createObjectURL(selectedCover);img.src=img.dataset.url;}else{img.removeAttribute('src');delete img.dataset.url;}}});
-      $('attachments-input')?.addEventListener('change',()=>{selectedPages=Array.from($('attachments-input').files||[]);const box=$('pending-attachments');if(box)box.textContent=selectedPages.length?`${selectedPages.length} page${selectedPages.length===1?'':'s'} selected · ${selectedPages.reduce((a,f)=>a+f.size,0)>0?fmt(selectedPages.reduce((a,f)=>a+f.size,0))+' total':''}`:'No pages selected.';});
-      function render(){const q=($('search')?.value||'').trim().toLowerCase(),cl=$('class-filter')?.value||'all';const filtered=notes.filter(n=>(!mine||n.ownerId===currentUserId)&&(cl==='all'||n.className===cl)&&(!q||[n.title,n.description,n.topic,(n.keywords||[]).join(' ')].join(' ').toLowerCase().includes(q)));filtered.sort((a,b)=>($('sort-select').value==='appreciated'?(b.appreciations||0)-(a.appreciations||0):0)||b.createdAt.localeCompare(a.createdAt));grid.innerHTML='';if(!filtered.length){const empty=document.createElement('div');empty.className='empty-notes';empty.textContent=notes.length?'No notes match your search.':'No notes yet. Share your first handwritten notes.';grid.appendChild(empty);}filtered.forEach(n=>{const card=document.createElement('article');card.className='note-card';card.tabIndex=0;card.setAttribute('role','button');const h=document.createElement('h3');h.textContent=n.title;const meta=document.createElement('div');meta.className='note-meta';meta.textContent=`Class ${n.className} · ${new Date(n.createdAt).toLocaleDateString()} · ${n.pageIds?.length||0} pages`;card.append(h,meta);if(n.coverId||n.coverUrl){const img=document.createElement('img');img.alt='Handwritten note cover';card.append(img);if(n.coverUrl)img.src=n.coverUrl;else getBlob(n.coverId).then(blob=>{if(blob&&img.isConnected)img.src=URL.createObjectURL(blob);}).catch(()=>{});}const d=document.createElement('p');d.textContent=n.description||'';card.appendChild(d);if(n.keywords?.length){const tags=document.createElement('div');tags.className='note-keywords';n.keywords.forEach(k=>{const t=document.createElement('span');t.textContent='#'+k.replace(/^#/,'');tags.appendChild(t);});card.appendChild(tags);}card.addEventListener('click',()=>openNote(n));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openNote(n);}});grid.appendChild(card);});if($('results-count'))$('results-count').textContent=`Showing ${filtered.length} ${filtered.length===1?'note':'notes'}`;if($('total-notes'))$('total-notes').textContent=notes.length;}
-      async function openNote(n){
-        activeNote=n;$('note-title').textContent=n.title;$('note-badges').textContent=`Class ${n.className} · ${n.pageIds?.length||0} pages`;$('note-content').textContent=n.description||'';$('nice-work-count').textContent=n.appreciations||0;$('note-takeaway')?.setAttribute('hidden','');$('note-tags')?.setAttribute('hidden','');
-        const cover=$('note-cover');cover.innerHTML='';if(n.coverId||n.coverUrl){const img=document.createElement('img');img.alt='Cover';cover.append(img);if(n.coverUrl)img.src=n.coverUrl;else getBlob(n.coverId).then(b=>{if(b&&img.isConnected)img.src=URL.createObjectURL(b);}).catch(()=>{});}
-        const list=$('note-attachments-list');list.innerHTML='';
-        (n.pageIds||[]).forEach((id,i)=>{
-          const row=document.createElement('div');row.className='attachment-item page-card';
-          const head=document.createElement('div');head.className='page-card-head';
-          const title=document.createElement('span');title.className='page-card-title';title.textContent=`Page ${i+1}`;
-          const actions=document.createElement('div');actions.className='page-actions';
-          const previewBtn=document.createElement('button');previewBtn.type='button';previewBtn.className='page-action-btn';previewBtn.title=`Preview page ${i+1}`;previewBtn.setAttribute('aria-label',`Preview page ${i+1}`);previewBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-          const downloadBtn=document.createElement('button');downloadBtn.type='button';downloadBtn.className='page-action-btn';downloadBtn.title=`Download page ${i+1} for 1 point`;downloadBtn.setAttribute('aria-label',`Download page ${i+1} for 1 point`);downloadBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></svg>';
-          previewBtn.addEventListener('click',()=>openPagePreview(n,i));downloadBtn.addEventListener('click',()=>downloadOnePage(n,i,downloadBtn));
-          actions.append(previewBtn,downloadBtn);head.append(title,actions);
-          const frame=document.createElement('div');frame.className='page-preview-frame protected-page';
-          const pic=document.createElement('img');pic.alt=`Watermarked preview of handwritten page ${i+1}`;pic.loading='lazy';pic.draggable=false;
-          const watermark=document.createElement('span');watermark.className='page-watermark';watermark.textContent='NOTEBOOK NEPAL · PREVIEW';
-          frame.append(pic,watermark);row.append(head,frame);list.append(row);
-          getPagePreview(n,i).then(source=>{if(source&&pic.isConnected)pic.src=source;else if(pic.isConnected){const msg=document.createElement('span');msg.className='page-image-missing';msg.textContent='Preview unavailable';frame.replaceChildren(msg);}});
-        });
-        $('note-attachments').hidden=!(n.pageIds||[]).length;$('download-note').textContent=`Download all pages (${n.pageIds?.length||0} point${(n.pageIds?.length||0)===1?'':'s'})`;$('nice-work-btn').disabled=appreciated.includes(n.id);$('note-author-btn').textContent=n.ownerName||'Student';$('note-date').textContent=' on '+new Date(n.createdAt).toLocaleDateString();$('delete-note-btn').hidden=n.ownerId!==currentUserId;$('comments-section').hidden=false;drawComments();show($('note-overlay'));
-      }
-      form?.addEventListener('submit',async e=>{e.preventDefault();if(currentUserId==='local-preview-user'){show($('auth-overlay'));$('auth-status').textContent='Please sign in with email or Google before publishing a note.';return;}if(!$('upload-rights-checkbox')?.checked||!$('upload-privacy-checkbox')?.checked){form.reportValidity();toast('Please confirm content ownership and accept the Privacy Policy and 2026 Terms & Conditions.');return;}const title=$('note-title-input').value.trim(),className=$('class-input').value,description=$('preview-input').value.trim();if(!title||!className||!description||!selectedCover||!selectedPages.length){form.reportValidity();toast('Add a cover image and at least one handwritten page.');return;}const btn=$('publish-btn');btn.disabled=true;btn.textContent='Saving…';const keywords=($('keywords-input')?.value||'').split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean).slice(0,15);const id=`note-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,coverId=`${id}-cover`,pageIds=selectedPages.map((_,i)=>`${id}-page-${i+1}`);try{
-          // When deployed, set window.NOTEBOOK_API_BASE and implement POST /api/notes/upload.
-          // The server is responsible for image compression; images are already compressed in the browser before this point.
-          selectedCover=await shrink(selectedCover);const small=[];for(const f of selectedPages)small.push(await shrink(f));selectedPages=small;
-          let serverResult=null;if(window.NOTEBOOK_API_BASE){const fd=new FormData();fd.append('title',title);fd.append('className',className);fd.append('description',description);fd.append('cover',selectedCover);selectedPages.forEach((f,i)=>fd.append('pages',f,`page-${i+1}-${f.name}`));const response=await fetch(`${window.NOTEBOOK_API_BASE}/api/notes/upload`,{method:'POST',body:fd});if(!response.ok)throw new Error(`Server upload failed (${response.status}).`);serverResult=await response.json();}
-          else{await putBlob(coverId,selectedCover);for(let i=0;i<selectedPages.length;i++)await putBlob(pageIds[i],selectedPages[i]);}
-          const note={id,title,className,topic:'',description,keywords,coverId,pageIds,coverUrl:serverResult?.coverUrl||null,pageUrls:Array.isArray(serverResult?.pageUrls)?serverResult.pageUrls:[],ownerId:currentUserId,ownerName:userName,createdAt:new Date().toISOString(),appreciations:0,appreciationPointsAwarded:0};notes.unshift(note);save();points+=1;savePoints();form.reset();selectedCover=null;selectedPages=[];$('image-preview').removeAttribute('src');$('pending-attachments').textContent='';hide(overlay);render();toast('Your handwritten note was published. +1 point earned.');
-        }catch(err){toast(err.message||'Could not publish this note.');}finally{btn.disabled=false;btn.textContent='Publish note (+1 pt)';}});
-      $('nice-work-btn')?.addEventListener('click',()=>{if(!activeNote||needLogin()||appreciated.includes(activeNote.id))return;if(activeNote.ownerId===currentUserId){toast('You can’t appreciate your own note.');return;}appreciated.push(activeNote.id);localStorage.setItem('notebookNepalAppreciated_v1',JSON.stringify(appreciated));activeNote.appreciations=(activeNote.appreciations||0)+1;const earned=Math.floor(activeNote.appreciations/2)-(activeNote.appreciationPointsAwarded||0);if(earned>0){const k=POINTS_KEY+':'+activeNote.ownerId;localStorage.setItem(k,String(Number(localStorage.getItem(k)??3)+earned));activeNote.appreciationPointsAwarded=(activeNote.appreciationPointsAwarded||0)+earned;}save();$('nice-work-count').textContent=activeNote.appreciations;$('nice-work-btn').disabled=true;});
-      $('download-note')?.addEventListener('click',async()=>{
-        if(!activeNote)return;const ids=activeNote.pageIds||[];if(!ids.length)return;const own=activeNote.ownerId===currentUserId;
-        if(!own&&needLogin())return;
-        if(!own&&points-pendingPointDownloads<ids.length){toast(`This note has ${ids.length} pages. You need ${ids.length} points to download all pages.`);return;}
-        const reserved=own?0:ids.length;pendingPointDownloads+=reserved;const btn=$('download-note');btn.disabled=true;let downloaded=0;
-        try{
-          for(let i=0;i<ids.length;i++){
-            try{const blob=await getPageBlob(activeNote,i);if(!blob)continue;downloadBlob(blob,activeNote,i);downloaded++;if(!own){points=Math.max(0,points-1);savePoints();}}
-            catch(error){console.warn(`Page ${i+1} download failed:`,error);}
-          }
-          if(downloaded)toast(own?`${downloaded} page${downloaded===1?'':'s'} downloaded.`:`${downloaded} page${downloaded===1?'':'s'} downloaded. ${downloaded} point${downloaded===1?'':'s'} spent.`);
-          else toast('No pages could be downloaded. No points were spent.');
-        }finally{pendingPointDownloads=Math.max(0,pendingPointDownloads-reserved);btn.disabled=false;}
-      });
-      const authMessage=err=>{const code=err?.code||'';const friendly={'auth/invalid-credential':'Email or password is incorrect.','auth/user-not-found':'No account was found for this email.','auth/wrong-password':'Email or password is incorrect.','auth/email-already-in-use':'An account already exists for this email. Try signing in.','auth/weak-password':'Choose a stronger password (at least 8 characters).','auth/popup-closed-by-user':'Google sign-in was closed before completion.','auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups and try again.','auth/operation-not-allowed':'This sign-in method is not enabled in Firebase yet.','auth/unauthorized-domain':'This website domain is not authorized in Firebase Authentication.'};return friendly[code]||err?.message||'Authentication failed. Please try again.';};
-      $('open-privacy-auth')?.addEventListener('click',()=>show($('privacy-overlay')));$('open-privacy-upload')?.addEventListener('click',()=>show($('privacy-overlay')));$('open-privacy-before-publish')?.addEventListener('click',()=>show($('privacy-overlay')));$('open-terms-upload')?.addEventListener('click',()=>show($('terms-overlay')));$('open-rights-info')?.addEventListener('click',()=>show($('rights-overlay')));
-      $('auth-form')?.addEventListener('submit',async e=>{e.preventDefault();if(!$('auth-terms-checkbox').checked){$('auth-status').textContent='Please accept the Privacy Policy and 2026 Terms & Conditions before continuing.';return;}const mode=document.querySelector('[data-auth-mode].active')?.dataset.authMode||'signin';const email=$('auth-email-input').value.trim(),password=$('auth-password-input').value;const status=$('auth-status');try{if(!window.NotebookAuth)throw new Error('Secure email sign-in is not connected yet. The site owner must configure Firebase Authentication and deploy this page on an authorized HTTPS domain.');if(mode==='signup'&&!$('auth-name-input').value.trim())throw new Error('Please enter your display name.');if(status)status.textContent=mode==='signup'?'Creating your account…':'Signing in…';const user=mode==='signup'?await window.NotebookAuth.signUp(email,password,$('auth-name-input').value.trim()):await window.NotebookAuth.signIn(email,password);window.dispatchEvent(new CustomEvent('notebook-authenticated',{detail:user}));hide($('auth-overlay'));}catch(err){if(status)status.textContent=authMessage(err);}});
-      $('google-auth-btn')?.addEventListener('click',async()=>{if(!$('auth-terms-checkbox').checked){$('auth-status').textContent='Please accept the Privacy Policy and 2026 Terms & Conditions before continuing.';return;}try{if(!window.NotebookAuth)throw new Error('Google sign-in is not connected yet. Configure Firebase Authentication, enable the Google provider and authorize this HTTPS domain.');$('auth-status').textContent='Connecting to Google…';const user=await window.NotebookAuth.google();window.dispatchEvent(new CustomEvent('notebook-authenticated',{detail:user}));hide($('auth-overlay'));}catch(err){$('auth-status').textContent=authMessage(err);}});
-      document.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x===b));const signup=b.dataset.authMode==='signup';$('auth-name-row').hidden=!signup;$('auth-note').hidden=!signup;$('auth-heading').textContent=signup?'Create your Notebook Nepal account':'Sign in to Notebook Nepal';$('auth-submit-btn').textContent=signup?'Create account':'Sign in';$('auth-password-input').autocomplete=signup?'new-password':'current-password';}));
-      window.addEventListener('notebook-authenticated',e=>{const u=e.detail||{};if(!u.uid)return;currentUserId=u.uid;userName=u.displayName||'Student';points=Number(localStorage.getItem(POINTS_KEY+':'+u.uid)??3);savePoints();$('auth-btn').hidden=true;$('profile-btn').hidden=false;$('signout-btn').hidden=false;$('user-name').textContent=u.displayName||u.email||'Account';$('auth-status').textContent='';});
-      $('signout-btn')?.addEventListener('click',async()=>{try{await window.NotebookAuth?.signOut();}catch(err){toast(err.message||'Sign out failed.');return;}localStorage.removeItem('nnDemoUser');currentUserId='local-preview-user';userName='';mine=false;$('my-notes-btn').classList.remove('btn-primary');$('points-badge').hidden=true;render();$('auth-btn').hidden=false;$('profile-btn').hidden=true;$('signout-btn').hidden=true;});
-      $('search')?.addEventListener('input',render);$('class-filter')?.addEventListener('change',render);$('year')&&($('year').textContent=new Date().getFullYear());
+      const API='/api/index.php';
+      let notes=[], requests=[], user=null, activeNote=null, mine=false, selectedCover=null, selectedPages=[], googleReady=false, loadError='';
+      const on=(id,ev,fn)=>$(id)?.addEventListener(ev,fn);
+      const el=(t,props)=>Object.assign(document.createElement(t),props);
       const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3500);};
-      const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[];}catch{return [];}};
-      const store=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-      function needLogin(){if(signedIn())return false;show($('auth-overlay'));$('auth-status').textContent='Sign in to continue.';return true;}
-      const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
-      on('auth-btn','click',()=>show($('auth-overlay')));
-      ['open-terms-footer','open-terms-auth'].forEach(i=>on(i,'click',()=>show($('terms-overlay'))));
-      on('accept-terms-btn','click',()=>{$('auth-terms-checkbox').checked=true;hide($('terms-overlay'));});
-      on('sort-select','change',render);
-      document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...document.querySelectorAll('.overlay.open')].pop();if(o)hide(o);}});
-      // Topic requests
+      const show=e=>{if(e){e.hidden=false;e.classList.add('open');document.body.classList.add('modal-open');}};
+      const hide=e=>{if(e){e.classList.remove('open');e.hidden=true;if(!document.querySelector('.overlay.open'))document.body.classList.remove('modal-open');}};
+      async function api(action,data,query=''){
+        const opt={credentials:'same-origin'};
+        if(data){const body=data instanceof FormData?data:new FormData();if(!(data instanceof FormData))for(const k in data)body.append(k,data[k]);Object.assign(opt,{method:'POST',body,headers:{'X-NN':'1'}});}
+        let r,j;try{r=await fetch(`${API}?a=${action}${query}`,opt);j=await r.json();}catch{throw new Error('Cannot reach the server. Please try again.');}
+        if(!r.ok||j.error)throw new Error(j.error||'Server error. Please try again.');
+        return j;
+      }
+      const img=(n,kind,page=0)=>`${API}?a=image&id=${n.id}&kind=${kind}&n=${page}`;
+      // Runs a button or form action once at a time and shows any server error.
+      const busy=new Set();
+      const act=(key,fn)=>async e=>{e?.preventDefault();if(busy.has(key))return;busy.add(key);const target=e?.target;try{await fn(target);}catch(err){toast(err.message);}finally{busy.delete(key);}};
+
+      async function refresh(){
+        try{const s=await api('state');notes=s.notes;requests=s.requests;user=s.user;loadError='';setupGoogle(s.googleClientId);}
+        catch(err){loadError=err.message;}
+        drawUser();render();drawRequests();
+        if(activeNote){const n=notes.find(x=>x.id===activeNote.id);if(n&&$('note-overlay').classList.contains('open'))fillNote(n);else if(!n)hide($('note-overlay'));}
+        const deepNote=new URLSearchParams(location.search).get('note');
+        if(deepNote&&!window.__nnOpenedDeepNote){const dn=notes.find(x=>String(x.id)===String(deepNote));if(dn){window.__nnOpenedDeepNote=true;openNote(dn);}}
+      }
+      function drawUser(){
+        $('auth-btn').hidden=!!user;$('profile-btn').hidden=!user;$('signout-btn').hidden=!user;$('points-badge').hidden=!user;
+        if(user){$('user-name').textContent=user.name;$('user-points').textContent=user.points;}else{mine=false;$('my-notes-btn')?.classList.remove('btn-primary');}
+      }
+      function needLogin(){if(user)return false;show($('auth-overlay'));$('auth-status').textContent='Sign in to continue.';return true;}
+
+      function render(){
+        const q=($('search').value||'').trim().toLowerCase(),cl=$('class-filter').value;
+        const list=notes.filter(n=>(!mine||n.ownerId===user?.id)&&(cl==='all'||n.className===cl)&&(!q||[n.title,n.description,(n.keywords||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+        list.sort((a,b)=>($('sort-select').value==='appreciated'?b.appreciations-a.appreciations:0)||b.createdAt.localeCompare(a.createdAt));
+        grid.innerHTML='';
+        if(!list.length){
+          const empty=el('div',{className:'empty-notes empty-notes-cta'});
+          const msg=loadError||(q?'No notes match your search.':cl!=='all'?`No notes in Class ${cl} yet — upload one and earn +1 pt!`:'No notes yet. Share your first handwritten notes and earn +1 pt!');
+          empty.append(el('div',{textContent:msg}));
+          if(!loadError&&!q){const up=el('button',{type:'button',className:'btn btn-primary btn-sm',textContent:'Upload note (+1 pt)'});up.addEventListener('click',()=>{if(!needLogin()){if(cl!=='all')$('class-input').value=cl;show(overlay);}});empty.append(up);}
+          grid.append(empty);
+        }
+        list.forEach(n=>{
+          const card=el('article',{className:'note-card',tabIndex:0});card.setAttribute('role','button');
+          card.append(el('h3',{textContent:n.title}),el('div',{className:'note-meta',textContent:`Class ${n.className} · ${new Date(n.createdAt).toLocaleDateString()} · ${n.pages} pages`}),
+            el('img',{alt:'Handwritten note cover',loading:'lazy',src:img(n,'cover')}),el('p',{textContent:n.description}));
+          if(n.keywords?.length){const tags=el('div',{className:'note-keywords'});n.keywords.forEach(k=>tags.append(el('span',{textContent:'#'+k})));card.append(tags);}
+          card.addEventListener('click',()=>openNote(n));
+          card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openNote(n);}});
+          grid.append(card);
+        });
+        $('results-count').textContent=`Showing ${list.length} ${list.length===1?'note':'notes'}`;
+      }
+      function fillNote(n){
+        activeNote=n;const own=n.ownerId===user?.id;
+        $('note-title').textContent=n.title;$('note-badges').textContent=`Class ${n.className} · ${n.pages} pages`;$('note-content').textContent=n.description;
+        $('nice-work-count').textContent=n.appreciations;$('nice-work-btn').disabled=n.liked;$('note-author-btn').textContent=n.ownerName;
+        $('note-date').textContent=' on '+new Date(n.createdAt).toLocaleDateString();$('delete-note-btn').hidden=!own;
+        $('note-cover').innerHTML='';$('note-cover').append(el('img',{alt:'Cover',src:img(n,'cover')}));
+        const list=$('note-attachments-list');list.innerHTML='';
+        for(let i=1;i<=n.pages;i++){
+          const row=el('div',{className:'attachment-item',textContent:`Page ${i}`});
+          const pic=el('img',{alt:`Handwritten page ${i}`,loading:'lazy',src:img(n,n.unlocked?'page':'preview',i)});
+          pic.style.cssText='display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin-top:8px;border-radius:8px';
+          row.append(pic);list.append(row);
+        }
+        $('note-attachments').hidden=!n.pages;
+        $('download-note').textContent=n.unlocked?'Download pages':`Download pages (${n.pages} point${n.pages===1?'':'s'})`;
+        $('note-lock-box').hidden=n.unlocked;$('lock-title').textContent='These are small previews';
+        $('lock-desc').textContent='Unlock once to read and download the full pages.';$('lock-action-btn').textContent=`Download pages (${n.pages} point${n.pages===1?'':'s'})`;
+        $('comments-section').hidden=false;
+      }
+      async function openNote(n){fillNote(n);$('comments-list').innerHTML='';$('comments-count').textContent='0 comments';show($('note-overlay'));try{await drawComments();}catch(err){toast(err.message);}}
+      async function drawComments(){
+        const id=activeNote.id,{comments}=await api('comments',null,'&id='+id);if(activeNote.id!==id)return;
+        const list=$('comments-list');list.innerHTML='';comments.forEach(c=>list.append(el('p',{className:'comment',textContent:`${c.by}: ${c.text}`})));
+        $('comments-count').textContent=`${comments.length} comment${comments.length===1?'':'s'}`;
+      }
+      const drawRequests=()=>{const box=$('requests-list');box.hidden=!requests.length;box.innerHTML='';requests.forEach(x=>box.append(el('div',{className:'request-item',textContent:`Wanted, class ${x.cl}: ${x.title}${x.detail?' ('+x.detail+')':''}`})));};
+
+      on('image-input','change',()=>{selectedCover=$('image-input').files?.[0]||null;const p=$('image-preview');if(p.dataset.url)URL.revokeObjectURL(p.dataset.url);
+        if(selectedCover){p.dataset.url=URL.createObjectURL(selectedCover);p.src=p.dataset.url;}else{p.removeAttribute('src');delete p.dataset.url;}});
+      // Publish
+      on('upload-form','submit',act('publish',async()=>{
+        if(needLogin())return;
+        if(!$('upload-rights-checkbox').checked||!$('upload-privacy-checkbox').checked){form.reportValidity();toast('Please confirm content ownership and accept the Terms.');return;}
+        if(!selectedCover||!selectedPages.length){form.reportValidity();toast('Add a cover image and at least one handwritten page.');return;}
+        if(selectedPages.length>18){toast('A note can have at most 18 pages.');return;}
+        const btn=$('publish-btn');btn.disabled=true;btn.textContent='Saving…';
+        try{
+          const fd=new FormData();fd.append('consent','yes');fd.append('title',$('note-title-input').value);fd.append('className',$('class-input').value);
+          fd.append('description',$('preview-input').value);fd.append('keywords',$('keywords-input').value);
+          fd.append('cover',await shrink(selectedCover));for(const f of selectedPages)fd.append('pages[]',await shrink(f));
+          await api('publish',fd);
+          form.reset();selectedCover=null;selectedPages=[];$('image-preview').removeAttribute('src');hide(overlay);
+          await refresh();toast('Your handwritten note was published. +1 point earned.');
+        }finally{btn.disabled=false;btn.textContent='Publish note (+1 pt)';}
+      }));
+      // Unlock (server takes the points) and download
+      async function unlock(){
+        if(needLogin())return false;
+        if(!activeNote.unlocked){await api('unlock',{id:activeNote.id});await refresh();}
+        return true;
+      }
+      on('lock-action-btn','click',act('unlock',async()=>{await unlock();}));
+      on('download-note','click',act('download',async()=>{
+        if(!await unlock())return;const n=activeNote;
+        for(let i=1;i<=n.pages;i++){
+          const r=await fetch(img(n,'page',i),{credentials:'same-origin'});if(!r.ok)throw new Error('Could not download a page. Please try again.');
+          const blob=await r.blob(),u=URL.createObjectURL(blob),a=el('a',{href:u,download:`${n.title.replace(/[^\p{L}\p{N}_-]+/gu,'-')}-page-${i}.${blob.type.split('/')[1].replace('jpeg','jpg')}`});
+          document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+        }
+      }));
+      on('nice-work-btn','click',act('like',async()=>{if(needLogin())return;await api('like',{id:activeNote.id});await refresh();}));
+      let armed;on('delete-note-btn','click',act('delete',async()=>{
+        if(armed!==activeNote.id){armed=activeNote.id;toast('Press Delete again to remove this note.');return;}
+        await api('delete',{id:activeNote.id});armed=null;hide($('note-overlay'));await refresh();toast('Note deleted.');
+      }));
+      on('comment-form','submit',act('comment',async()=>{const text=$('comment-input').value.trim();if(!text||needLogin())return;await api('comment',{id:activeNote.id,text});$('comment-input').value='';await drawComments();}));
       $('req-class-input').innerHTML=$('class-input').innerHTML;
-      const drawRequests=()=>{const box=$('requests-list'),r=load('nnRequests');box.hidden=!r.length;box.innerHTML='';r.forEach(x=>{const d=document.createElement('div');d.className='request-item';d.textContent=`Wanted, class ${x.cl}: ${x.title}${x.desc?' ('+x.desc+')':''}`;box.append(d);});};
       on('open-request-btn','click',()=>{if(!needLogin())show($('request-overlay'));});
-      on('request-form','submit',e=>{e.preventDefault();store('nnRequests',[{cl:$('req-class-input').value,title:$('req-title-input').value.trim(),desc:$('req-desc-input').value.trim()},...load('nnRequests')]);e.target.reset();hide($('request-overlay'));drawRequests();toast('Request posted.');});
+      on('request-form','submit',act('request',async f=>{await api('request',{cl:$('req-class-input').value,title:$('req-title-input').value,detail:$('req-desc-input').value});f.reset();hide($('request-overlay'));await refresh();toast('Request posted.');}));
       on('report-note-btn','click',()=>{if(!needLogin())show($('report-overlay'));});
-      on('report-form','submit',e=>{e.preventDefault();store('nnReports',[...load('nnReports'),{note:activeNote?.id,reason:$('report-reason').value,details:$('report-details').value}]);e.target.reset();hide($('report-overlay'));toast('Report saved on this device.');});
-      // Comments
-      function drawComments(){const list=$('comments-list'),c=load('nnComments').filter(x=>x.note===activeNote.id);list.innerHTML='';c.forEach(x=>{const d=document.createElement('p');d.className='comment';d.textContent=`${x.by}: ${x.text}`;list.append(d);});$('comments-count').textContent=`${c.length} comment${c.length===1?'':'s'}`;}
-      on('comment-form','submit',e=>{e.preventDefault();const text=$('comment-input').value.trim();if(!text||needLogin())return;store('nnComments',[...load('nnComments'),{note:activeNote.id,by:userName,text}]);e.target.reset();drawComments();});
-      let armed;on('delete-note-btn','click',()=>{if(armed!==activeNote.id){armed=activeNote.id;toast('Press Delete again to remove this note.');return;}notes=notes.filter(n=>n.id!==activeNote.id);save();hide($('note-overlay'));render();toast('Note deleted.');});
-      const profile=(id,name)=>{const mine=notes.filter(n=>n.ownerId===id);$('profile-name').textContent=name;$('profile-avatar').textContent=name.charAt(0).toUpperCase();$('profile-notes').textContent=mine.length;$('profile-nice-works').textContent=mine.reduce((a,n)=>a+(n.appreciations||0),0);show($('profile-overlay'));};
-      on('profile-btn','click',()=>profile(currentUserId,userName));
-      on('note-author-btn','click',()=>profile(activeNote.ownerId,activeNote.ownerName||'Student'));
-      // Demo sign-in and password reset
-      if(DEMO){const b=document.createElement('button');b.type='button';b.className='btn btn-primary';b.textContent='Try the demo without an account';document.querySelector('.auth-provider').prepend(b);
-        const enter=()=>{const u={uid:'demo-user',displayName:'Demo student'};store('nnDemoUser',u);window.dispatchEvent(new CustomEvent('notebook-authenticated',{detail:u}));};
-        b.addEventListener('click',()=>{if(!$('auth-terms-checkbox').checked){$('auth-status').textContent='Tick the agreement box first.';return;}enter();hide($('auth-overlay'));});
-        $('auth-status').textContent='Demo mode: Google and email sign-in need Firebase setup.';
-        if(localStorage.getItem('nnDemoUser'))setTimeout(enter);
-      }else{$('auth-status').textContent='';const f=document.createElement('button');f.type='button';f.className='inline-link';f.textContent='Forgot password?';$('auth-form').append(f);
-        f.addEventListener('click',async()=>{const m=$('auth-email-input').value.trim();if(!m){$('auth-status').textContent='Enter your email first.';return;}try{await window.NotebookAuth.reset(m);$('auth-status').textContent='If that email has an account, a reset link is on its way.';}catch(err){$('auth-status').textContent=authMessage(err);}});}
+      on('report-form','submit',act('report',async f=>{await api('report',{id:activeNote.id,reason:$('report-reason').value,details:$('report-details').value});f.reset();hide($('report-overlay'));toast('Sent. A response can take up to 72 hours.');}));
+      on('open-complaint','click',()=>show($('complaint-overlay')));
+      on('complaint-form','submit',act('complaint',async f=>{await api('complaint',{name:$('c-name').value,email:$('c-email').value,details:$('c-text').value});f.reset();hide($('complaint-overlay'));toast('Sent. A response can take up to 72 hours.');}));
+
+      // Sign in
+      const authStatus=m=>$('auth-status').textContent=m;
+      const agreed=()=>{if($('auth-terms-checkbox').checked)return true;authStatus('Tick the agreement box first.');return false;};
+      async function signedIn(){hide($('auth-overlay'));$('auth-password-input').value='';authStatus('');await refresh();}
+      on('auth-form','submit',act('auth',async()=>{
+        if(!agreed())return;const signup=document.querySelector('[data-auth-mode].active').dataset.authMode==='signup';
+        try{
+          if(signup&&!$('auth-name-input').value.trim())throw new Error('Please enter your display name.');
+          const refCode=localStorage.getItem('nnRef')||'';
+          const payload={email:$('auth-email-input').value,password:$('auth-password-input').value,name:$('auth-name-input').value};
+          if(signup&&refCode)payload.ref=refCode;
+          await api(signup?'signup':'login',payload);
+          if(signup&&refCode)localStorage.removeItem('nnRef');
+          await signedIn();
+        }catch(err){authStatus(err.message);}
+      }));
+      // Google button appears only when a Client ID is set in api/config.php
+      const googleBox=document.querySelector('.auth-provider');googleBox.hidden=true;
+      function setupGoogle(clientId){
+        if(googleReady||!clientId)return;googleReady=true;
+        const s=el('script',{src:'https://accounts.google.com/gsi/client',async:true});
+        s.onload=()=>{
+          google.accounts.id.initialize({client_id:clientId,callback:async res=>{if(!agreed())return;try{await api('google',{credential:res.credential});await signedIn();}catch(err){authStatus(err.message);}}});
+          $('google-auth-btn').hidden=true;googleBox.hidden=false;const holder=el('div',{});googleBox.prepend(holder);
+          google.accounts.id.renderButton(holder,{theme:'outline',size:'large',width:280,text:'continue_with'});
+        };
+        document.head.append(s);
+      }
+      authStatus('');
+      const forgot=el('button',{type:'button',className:'inline-link',textContent:'Forgot password?'});$('auth-form').append(forgot);
+      forgot.addEventListener('click',()=>authStatus('Email '+window.NN_OWNER.email+' from your account email to get a new password.'));
+      on('signout-btn','click',act('signout',async()=>{await api('logout',{});hide($('note-overlay'));await refresh();}));
+      document.querySelectorAll('[data-auth-mode]').forEach(b=>b.addEventListener('click',()=>{
+        document.querySelectorAll('[data-auth-mode]').forEach(x=>x.classList.toggle('active',x===b));const signup=b.dataset.authMode==='signup';
+        $('auth-name-row').hidden=!signup;$('auth-note').hidden=!signup;$('auth-heading').textContent=signup?'Create your Notebook Nepal account':'Sign in to Notebook Nepal';
+        $('auth-submit-btn').textContent=signup?'Create account':'Sign in';$('auth-password-input').autocomplete=signup?'new-password':'current-password';}));
+
+      // Windows, policies, profile
+      on('open-upload','click',()=>{if(!needLogin())show(overlay);});
+      document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hide($(b.dataset.close))));
+      document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)hide(o);}));
+      document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=[...document.querySelectorAll('.overlay.open')].pop();if(o)hide(o);}});
+      on('auth-btn','click',()=>show($('auth-overlay')));
+      ['open-privacy-auth','open-privacy-upload','open-privacy-before-publish'].forEach(i=>on(i,'click',()=>show($('privacy-overlay'))));
+      on('open-rights-info','click',()=>show($('rights-overlay')));
+      ['open-terms-footer','open-terms-auth','open-terms-upload'].forEach(i=>on(i,'click',()=>show($('terms-overlay'))));
+      on('accept-terms-btn','click',()=>{$('auth-terms-checkbox').checked=true;hide($('terms-overlay'));});
+      const profile=(id,name)=>{const own=notes.filter(n=>n.ownerId===id);$('profile-name').textContent=name;$('profile-avatar').textContent=name.charAt(0).toUpperCase();$('profile-notes').textContent=own.length;$('profile-nice-works').textContent=own.reduce((a,n)=>a+n.appreciations,0);const rbox=$('referral-box');if(rbox){const isMe=user&&String(user.id)===String(id);rbox.hidden=!isMe;if(isMe)$('referral-link-input').value=`${location.origin}/?ref=${encodeURIComponent(user.id)}`;}show($('profile-overlay'));};
+      on('profile-btn','click',()=>profile(user.id,user.name));
+      on('note-author-btn','click',()=>profile(activeNote.ownerId,activeNote.ownerName));
       const route=()=>{const h=location.hash.slice(1);if(h==='privacy'||h==='terms')show($(h+'-overlay'));};addEventListener('hashchange',route);route();
-      drawRequests();
+      document.querySelectorAll('.nn-owner').forEach(x=>x.textContent=window.NN_OWNER.name);document.querySelectorAll('.nn-email').forEach(x=>x.textContent=window.NN_OWNER.email);
+      on('search','input',render);on('class-filter','change',render);on('sort-select','change',render);$('year').textContent=new Date().getFullYear();
 
       // Header layout, My notes, gift codes
       const mid=document.createElement('div');mid.className='nav-mid';const right=document.querySelector('.nav-actions');right.before(mid);
       const gift=document.createElement('button');gift.type='button';gift.className='btn btn-quiet';gift.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/></svg>';gift.setAttribute('aria-label','Redeem a gift code');
-      right.prepend($('lang-toggle'),gift);
+      if($('lang-toggle'))right.prepend($('lang-toggle'));right.prepend(gift);
       const my=document.createElement('button');my.type='button';my.className='btn btn-quiet';my.id='my-notes-btn';my.textContent='My notes';
       $('points-badge').prepend('Balance: ');mid.append($('points-badge'),my,$('open-upload'));
       my.addEventListener('click',()=>{if(needLogin())return;mine=!mine;my.classList.toggle('btn-primary',mine);my.classList.toggle('btn-quiet',!mine);render();if(mine)document.querySelector('.library').scrollIntoView();});
       gift.addEventListener('click',()=>{if(!needLogin()){$('gift-status').textContent='';show($('gift-overlay'));}});
-      const CODES={"d181fbf3c8ad6091addd7c4e511fa8abbbd603b045f5a0c3c1b7975a74d6a48c": 1, "c7578ac988edcd94d2f8f8155c40dc70aec025aca9d134f6c2b880831e61284e": 2, "2e0f83605eef73cf0f5562fcc2c6d7b4969b0a0be8fe07abd3557276de161abf": 2, "6c2972fd641cb1618b854f8209ed78ff3aacb5799868ef023432cb8dd33c76f4": 3, "c0fae7ccc96037b415ee07a121a95a8a133e131972e33d302f826f729d9cab80": 3, "4f2233550e8816237880264d8ac70140d7df462e435bf67b234ef28eefc5a48e": 5, "50110e13ad675d73b8842c4dbf65760fb269fe4337a6218f15391aac0c32a9d3": 5, "da57f5cee24c0e61f72471e7d89368515a75831649a24e1a52bd2cc4a863837a": 8, "e9ad6591a73e5fa6dd7362ff75934b687e74bfe2b64b9133bc5851121a9f94a4": 10, "4fa5b42bbf78fdd9d20e7e82f8d75a92fa2070cdbb6de3acb1ff6ae1b8989349": 15};
-      on('gift-form','submit',async e=>{e.preventDefault();if(needLogin())return;const st=$('gift-status'),uid=currentUserId;
-        const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('gift-input').value.trim().toUpperCase()));
-        const h=[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-        if(!Object.hasOwn(CODES,h)){st.textContent='That code is not valid.';return;}
-        const used=load('nnUsed:'+uid);if(used.includes(h)){st.textContent='You have already used this code.';return;}
-        store('nnUsed:'+uid,[...used,h]);points+=CODES[h];savePoints();e.target.reset();st.textContent='';hide($('gift-overlay'));toast(`Code accepted. +${CODES[h]} points.`);});
-
-      // In-browser image compression
-      async function shrink(file){const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
-        const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);bmp.close();
-        const q=$('zip-quality').value/100,make=t=>new Promise(r=>c.toBlob(r,t,q));let b=await make('image/webp');if(!b||b.type!=='image/webp')b=await make('image/jpeg');
-        return b&&b.size<file.size?new File([b],file.name.replace(/\.\w+$/,'')+(b.type==='image/webp'?'.webp':'.jpg'),{type:b.type}):file;}
-      let run=0;
-      async function preview(){const n=++run,f=selectedPages[0];$('zip-box').hidden=!f;$('zip-q').textContent=$('zip-quality').value+'%';if(!f)return;$('zip-info').textContent='';
-        try{const out=await shrink(f);if(n!==run)return;for(const [id,file] of [['zip-before',f],['zip-after',out]]){const im=$(id);URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(file);}
-          $('zip-info').textContent=`Page 1: ${fmt(f.size)} → ${fmt(out.size)} (${Math.round((1-out.size/f.size)*100)}% smaller)`;}catch{$('zip-info').textContent='This image could not be read.';}}
-      const split=()=>$('zip-before').style.clipPath=`inset(0 ${100-$('zip-split').value}% 0 0)`;
-      on('zip-split','input',split);split();on('zip-quality','change',preview);on('attachments-input','change',preview);form.addEventListener('reset',()=>{run++;$('zip-box').hidden=true;});
-      render();
+      on('gift-form','submit',act('gift',async f=>{const st=$('gift-status');st.textContent='';
+        try{const r=await api('redeem',{code:$('gift-input').value});f.reset();hide($('gift-overlay'));await refresh();toast(`Code accepted. +${r.added} points.`);}catch(err){st.textContent=err.message;}}));
+      // Compress to at most about 200 KB
+      async function shrink(file){if(file.size<=204800)return file;const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const c=document.createElement('canvas'),x=c.getContext('2d');let out;
+        for(const side of [1600,1400,1200,1000,800,600]){const k=Math.min(1,side/Math.max(bmp.width,bmp.height));c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+          for(const q of [.82,.68,.52]){const make=t=>new Promise(r=>c.toBlob(r,t,q));out=await make('image/webp');if(!out||out.type!=='image/webp')out=await make('image/jpeg');if(out.size<=204800)break;}
+          if(out.size<=204800)break;}
+        bmp.close();return new File([out],file.name.replace(/\.\w+$/,'')+(out.type==='image/webp'?'.webp':'.jpg'),{type:out.type});}
+      // Page picker and full-screen preview
+      let urls=[];const url=f=>{const u=URL.createObjectURL(f);urls.push(u);return u;};      function drawPages(){urls.forEach(URL.revokeObjectURL);urls=[];const box=$('pending-attachments');box.innerHTML='';
+        selectedPages.forEach((f,i)=>{const w=el('div',{className:'thumb'});w.append(el('img',{src:url(f),alt:'Page '+(i+1),onclick:full}),el('button',{type:'button',textContent:'×',ariaLabel:'Remove page',onclick:()=>{selectedPages.splice(i,1);drawPages();}}));box.append(w);});
+        box.append(el('button',{type:'button',className:'thumb add',textContent:'+',ariaLabel:'Add more pages',onclick:()=>$('attachments-input').click()}));
+        if((selectedPages.length||selectedCover)&&$('full-preview'))box.append(el('button',{type:'button',className:'btn btn-quiet',textContent:'Preview full screen',onclick:full}));}
+      function full(){const v=$('full-preview'),body=$('full-body');if(!v||!body)return;body.innerHTML='';body.append(el('h2',{textContent:$('note-title-input').value||'Untitled note'}),el('p',{textContent:$('preview-input').value}));[selectedCover,...selectedPages].filter(Boolean).forEach(f=>body.append(el('img',{src:url(f),alt:'Preview'})));v.showModal();}
+      on('full-close','click',()=>$('full-preview').close());
+      on('attachments-input','change',e=>{selectedPages.push(...e.target.files);e.target.value='';drawPages();});on('image-input','change',drawPages);
+      form.addEventListener('reset',()=>setTimeout(drawPages));drawPages();
+      on('share-note-btn','click',async()=>{
+        if(!activeNote)return;
+        const shareUrl=`${location.origin}/?note=${encodeURIComponent(activeNote.id)}`;
+        const title=activeNote.title||'Notebook Nepal Note';
+        try{
+          if(navigator.share){await navigator.share({title,text:`Check out "${title}" on Notebook Nepal`,url:shareUrl});return;}
+        }catch(err){if(err?.name==='AbortError')return;}
+        try{await navigator.clipboard.writeText(shareUrl);toast('Note link copied!');}
+        catch{prompt('Copy this note link:',shareUrl);}
+      });
+      on('copy-referral-btn','click',async()=>{
+        const input=$('referral-link-input');if(!input||!input.value)return;
+        try{await navigator.clipboard.writeText(input.value);toast('Invite link copied! (+1 pt when a friend signs up)');}
+        catch{input.select();document.execCommand('copy');toast('Invite link copied!');}
+      });
+      refresh();
+      // Pick up other students' changes when the tab is opened again.
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
     })();
-    </script>
-
-    <script type="module">
-      // REAL AUTH SETUP REQUIRED: add the Firebase Web App config in the hosting page before this module,
-      // enable Email/Password and Google in Firebase Authentication, and add the HTTPS hostname to
-      // Authentication > Settings > Authorized domains. Never paste service-account credentials here.
-      const config = window.NOTEBOOK_FIREBASE_CONFIG;
-      if (config && config.apiKey && config.authDomain && config.projectId && config.appId) {
-        try {
-          const [{initializeApp},{getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,updateProfile,signOut,onAuthStateChanged,setPersistence,browserLocalPersistence}] = await Promise.all([
-            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
-            import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')
-          ]);
-          const app=initializeApp(config),auth=getAuth(app),google=new GoogleAuthProvider();
-          await setPersistence(auth,browserLocalPersistence);
-          const userShape=u=>({uid:u.uid,email:u.email,displayName:u.displayName||u.email});
-          window.NotebookAuth={
-            signIn:async(email,password)=>userShape((await signInWithEmailAndPassword(auth,email,password)).user),
-            signUp:async(email,password,name)=>{const cred=await createUserWithEmailAndPassword(auth,email,password);if(name)await updateProfile(cred.user,{displayName:name});return userShape(cred.user);},
-            google:async()=>userShape((await signInWithPopup(auth,google)).user),
-            reset:email=>sendPasswordResetEmail(auth,email),
-            signOut:()=>signOut(auth)
-          };
-          onAuthStateChanged(auth,u=>{if(u)window.dispatchEvent(new CustomEvent('notebook-authenticated',{detail:userShape(u)}));});
-        } catch(error) { console.error('Notebook Nepal authentication initialization failed:',error); }
-      }
     </script>
   <script>
 (()=>{const D={"Image quality": "तस्बिरको गुणस्तर", "Left is original, right is compressed.": "बायाँ सक्कली, दायाँ सानो बनाइएको।", "My notes": "मेरा नोट", "Balance:": "ब्यालेन्स:", "Redeem a gift code": "गिफ्ट कोड प्रयोग गर्नुहोस्", "Gift code": "गिफ्ट कोड", "Redeem": "प्रयोग गर्नुहोस्", "That code is not valid.": "यो कोड मान्य छैन।", "You have already used this code.": "तपाईंले यो कोड प्रयोग गरिसक्नुभएको छ।", "Student notes library": "विद्यार्थी नोट पुस्तकालय", "day streak": "दिन लगातार", "pts": "अंक", "Sign in": "साइन इन", "Sign out": "साइन आउट", "Share a note": "नोट साझा गर्नुहोस्", "A shared space to learn better": "अझ राम्रोसँग सिक्ने साझा ठाउँ", "Good notes make": "राम्रो नोटले", "learning clearer.": "पढाइ सजिलो बनाउँछ।", "Discover study notes shared by students across Nepal. Share your own notes and unlock useful material from others.": "नेपालभरका विद्यार्थीले साझा गरेका नोटहरू खोज्नुहोस्। आफ्ना नोट साझा गर्नुहोस् र अरूका उपयोगी सामग्री पाउनुहोस्।", "How it works": "यसले कसरी काम गर्छ", "Share handwritten notes. Learn together.": "हस्तलिखित नोट साझा गर्नुहोस्। सँगै सिकौँ।", "Upload handwritten notes to earn 1 point. Every 2 appreciations earn the author 1 point.": "हस्तलिखित नोट अपलोड गरी १ अंक कमाउनुहोस्। हरेक २ प्रशंसामा लेखकले १ अंक पाउँछन्।", "Explore the library": "पुस्तकालय हेर्नुहोस्", "Browse handwritten notes. Download pages for 1 point per page.": "हस्तलिखित नोट हेर्नुहोस्। प्रति पृष्ठ १ अंकमा डाउनलोड गर्नुहोस्।", "Need this topic": "विषय माग्नुहोस् ＋", "All classes": "सबै कक्षा", "Most appreciated": "धेरै प्रशंसित", "Newest first": "नयाँ पहिले", "Search notes or topics…": "नोट वा विषय खोज्नुहोस्…", "No notes yet. Share your first handwritten notes.": "अहिलेसम्म कुनै नोट छैन। पहिलो नोट साझा गर्नुहोस्।", "No notes match your search.": "खोजसँग मिल्ने नोट भेटिएन।", "Built for curious students.": "जिज्ञासु विद्यार्थीका लागि।", "Page preview": "पृष्ठ पूर्वावलोकन", "Preview only. Download the original page for 1 point.": "यो पूर्वावलोकन मात्र हो। सक्कली पृष्ठ डाउनलोड गर्न १ अंक लाग्छ।", "Preview image unavailable.": "पूर्वावलोकन उपलब्ध छैन।", "Preview unavailable": "पूर्वावलोकन उपलब्ध छैन", "You need 1 point to download this page.": "यो पृष्ठ डाउनलोड गर्न १ अंक चाहिन्छ।", "Page downloaded. 1 point spent.": "पृष्ठ डाउनलोड भयो। १ अंक खर्च भयो।", "Page downloaded.": "पृष्ठ डाउनलोड भयो।", "No pages could be downloaded. No points were spent.": "कुनै पृष्ठ डाउनलोड हुन सकेन। अंक खर्च भएन।", "Terms & Conditions": "नियम तथा सर्तहरू", "Share knowledge. Build understanding.": "ज्ञान बाँडौँ। बुझाइ बढाऔँ।", "Study note": "अध्ययन नोट", "Edit": "सम्पादन", "Delete": "हटाउनुहोस्", "Shared by": "साझा गर्ने", "Handwritten note pages": "हस्तलिखित पृष्ठहरू", "Handwritten note pages *": "हस्तलिखित पृष्ठहरू *", "Nice work ·": "राम्रो काम ·", "Report": "रिपोर्ट", "Comments & Q&A": "टिप्पणी र प्रश्नोत्तर", "Post": "पठाउनुहोस्", "Ask a question, suggest a fix, or thank the author…": "प्रश्न सोध्नुहोस्, सुधार सुझाउनुहोस् वा धन्यवाद दिनुहोस्…", "Share your notes": "आफ्ना नोट साझा गर्नुहोस्", "Note title *": "नोटको शीर्षक *", "Class *": "कक्षा *", "Select class": "कक्षा छान्नुहोस्", "Short description *": "छोटो विवरण *", "Keywords / hashtags (optional)": "मुख्य शब्दहरू (ऐच्छिक)", "Add searchable keywords separated by commas. They help students discover your notes.": "अल्पविरामले छुट्याएर मुख्य शब्द लेख्नुहोस्।", "Cover image *": "आवरण तस्बिर *", "Choose a clear cover image for your handwritten notes.": "स्पष्ट आवरण तस्बिर छान्नुहोस्।", "Upload one image per page. Select multiple images to publish all pages together. Each page costs 1 point to download.": "प्रत्येक पृष्ठको एउटा तस्बिर राख्नुहोस्। डाउनलोड गर्न प्रति पृष्ठ १ अंक लाग्छ।", "Before publishing": "प्रकाशन गर्नुअघि", "Cancel": "रद्द गर्नुहोस्", "Publish note (+1 pt)": "नोट प्रकाशित गर्नुहोस् (+१ अंक)", "Request a topic": "विषय अनुरोध", "Topic / Chapter needed *": "चाहिएको विषय / पाठ *", "Details (optional)": "थप विवरण (ऐच्छिक)", "Post request": "अनुरोध पठाउनुहोस्", "Report note": "नोट रिपोर्ट गर्नुहोस्", "Reason *": "कारण *", "Submit report": "रिपोर्ट पठाउनुहोस्", "Sign in to Notebook Nepal": "Notebook Nepal मा साइन इन", "Create your Notebook Nepal account": "Notebook Nepal खाता बनाउनुहोस्", "Create account": "खाता बनाउनुहोस्", "Continue with Google": "Google बाट जारी राख्नुहोस्", "or continue with email": "वा इमेलबाट", "Display name *": "देखिने नाम *", "Email *": "इमेल *", "Password *": "पासवर्ड *", "Forgot password?": "पासवर्ड बिर्सनुभयो?", "Try the demo without an account": "खाता बिना डेमो चलाउनुहोस्", "Demo mode: Google and email sign-in need Firebase setup.": "डेमो मोड: Google र इमेल साइन इनका लागि Firebase सेटअप चाहिन्छ।", "Sign in to continue.": "जारी राख्न साइन इन गर्नुहोस्।", "Tick the agreement box first.": "पहिले सहमतिको बाकसमा चिन्ह लगाउनुहोस्।", "Student profile": "विद्यार्थी प्रोफाइल", "Followers": "फलोअर", "Following": "फलो गरिएका", "Notes shared": "साझा नोट", "Nice works": "प्रशंसा", "Badges": "ब्याज", "Close": "बन्द गर्नुहोस्", "Your handwritten note was published. +1 point earned.": "तपाईंको नोट प्रकाशित भयो। +१ अंक पाउनुभयो।", "You can’t appreciate your own note.": "आफ्नै नोटको प्रशंसा गर्न मिल्दैन।", "Request posted.": "अनुरोध पठाइयो।", "Note deleted.": "नोट हटाइयो।", "Press Delete again to remove this note.": "हटाउन फेरि थिच्नुहोस्।", "Report saved on this device.": "रिपोर्ट यसै उपकरणमा सुरक्षित भयो।"};
@@ -3106,6 +3161,63 @@ run();})();
     item.style.setProperty('animation-timing-function', 'linear', 'important');
   });
 })();
+</script>
+
+<script id="notebook-nepal-pwa-register">
+  // Save referral code if user arrived via an invite link
+  (() => {
+    const ref = new URLSearchParams(location.search).get('ref');
+    if (ref && ref.length <= 64) {
+      try { localStorage.setItem('nnRef', ref); } catch {}
+    }
+  })();
+
+  // Password show/hide toggle
+  (() => {
+    const btn = document.getElementById('pw-toggle-btn');
+    const input = document.getElementById('auth-password-input');
+    if (!btn || !input) return;
+    btn.addEventListener('click', () => {
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.setAttribute('aria-pressed', String(!showing));
+      btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      btn.title = showing ? 'Show password' : 'Hide password';
+      btn.textContent = showing ? '👁' : '🙈';
+    });
+  })();
+
+  // Custom Install App (PWA) button
+  (() => {
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('install-app-btn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.hidden = false;
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.hidden = true;
+      });
+    }
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      if (installBtn) installBtn.hidden = true;
+    });
+  })();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.warn('Service worker registration failed:', err);
+      });
+    });
+  }
 </script>
 
 </body>

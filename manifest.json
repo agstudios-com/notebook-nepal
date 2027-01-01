@@ -1,0 +1,26 @@
+{
+  "name": "Notebook Nepal",
+  "short_name": "Notebook Nepal",
+  "description": "Notebook Nepal is a student-powered library for sharing and discovering study notes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#fbf8f4",
+  "theme_color": "#fbf8f4",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
