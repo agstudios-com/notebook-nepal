@@ -2309,7 +2309,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             <img id="page-preview-image" alt="Watermarked handwritten note page preview" draggable="false" />
             <span class="page-watermark">NOTEBOOK NEPAL · PREVIEW</span>
           </div>
-          <p class="page-preview-hint">Preview only. Download the original page for 1 point.</p>
+          <p class="page-preview-hint">Preview · 4:3</p>
         </div>
       </section>
     </div>
@@ -2416,7 +2416,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             </div>
             <p class="privacy-action-note">Privacy check: publishing makes the note title, cover, description, keywords and pages available according to the library's access rules. Read the <button class="inline-link" type="button" id="open-privacy-before-publish">Privacy Policy</button> before publishing.</p>
             <div class="form-actions">
-              <button class="btn btn-quiet" type="button" data-close="upload-overlay">
+              <button class="btn btn-quiet" type="button" id="cancel-upload-btn" data-close="upload-overlay">
                 Cancel
               </button>
               <button class="btn btn-primary" type="submit" id="publish-btn">
@@ -2872,7 +2872,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
     (() => {
       const $=id=>document.getElementById(id), form=$('upload-form'), overlay=$('upload-overlay'), grid=$('notes-grid');
       const API='/api/index.php';
-      let notes=[], requests=[], user=null, activeNote=null, mine=false, selectedCover=null, selectedPages=[], googleReady=false, loadError='';
+      let notes=[], requests=[], user=null, activeNote=null, mine=false, selectedCover=null, selectedPages=[], googleReady=false, loadError='', publishController=null;
       const on=(id,ev,fn)=>$(id)?.addEventListener(ev,fn);
       const el=(t,props)=>Object.assign(document.createElement(t),props);
       const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3500);};
@@ -2880,8 +2880,8 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       const hide=e=>{if(e){e.classList.remove('open');e.hidden=true;if(!document.querySelector('.overlay.open'))document.body.classList.remove('modal-open');}};
       async function api(action,data,query=''){
         const opt={credentials:'same-origin'};
-        if(data){const body=data instanceof FormData?data:new FormData();if(!(data instanceof FormData))for(const k in data)body.append(k,data[k]);Object.assign(opt,{method:'POST',body,headers:{'X-NN':'1'}});}
-        let r,j;try{r=await fetch(`${API}?a=${action}${query}`,opt);j=await r.json();}catch{throw new Error('Cannot reach the server. Please try again.');}
+        if(data){const body=data instanceof FormData?data:new FormData();if(!(data instanceof FormData))for(const k in data)body.append(k,data[k]);Object.assign(opt,{method:'POST',body,headers:{'X-NN':'1'}});if(action==='publish'&&publishController)opt.signal=publishController.signal;}
+        let r,j;try{r=await fetch(`${API}?a=${action}${query}`,opt);j=await r.json();}catch(err){if(err?.name==='AbortError')throw err;throw new Error('Cannot reach the server. Please try again.');}
         if(!r.ok||j.error)throw new Error(j.error||'Server error. Please try again.');
         return j;
       }
@@ -2935,10 +2935,16 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         $('note-cover').innerHTML='';$('note-cover').append(el('img',{alt:'Cover',src:img(n,'cover')}));
         const list=$('note-attachments-list');list.innerHTML='';
         for(let i=1;i<=n.pages;i++){
-          const row=el('div',{className:'attachment-item',textContent:`Page ${i}`});
-          const pic=el('img',{alt:`Handwritten page ${i}`,loading:'lazy',src:img(n,n.unlocked?'page':'preview',i)});
-          pic.style.cssText='display:block;width:100%;height:auto;max-height:520px;object-fit:contain;margin-top:8px;border-radius:8px';
-          row.append(pic);list.append(row);
+          const row=el('div',{className:'attachment-item note-page-item'});
+          const label=el('div',{className:'note-page-label',textContent:`Page ${i}`});
+          const pic=el('img',{alt:`Handwritten page ${i}`,loading:'lazy',src:img(n,'preview',i)});
+          pic.className='note-page-thumb';
+          const actions=el('div',{className:'note-page-actions'});
+          const preview=el('button',{type:'button',className:'page-icon-btn',textContent:'◉',title:`Preview page ${i}`,ariaLabel:`Preview page ${i}`});
+          preview.addEventListener('click',()=>showPagePreview(n,i));
+          const download=el('button',{type:'button',className:'page-icon-btn',textContent:'↓',title:`Download page ${i} · 1 point`,ariaLabel:`Download page ${i} for 1 point`});
+          download.addEventListener('click',act('download-page-'+i,async()=>downloadOnePage(n,i)));
+          actions.append(preview,download);row.append(label,actions,pic);list.append(row);
         }
         $('note-attachments').hidden=!n.pages;
         $('download-note').textContent=n.unlocked?'Download pages':`Download pages (${n.pages} point${n.pages===1?'':'s'})`;
@@ -2979,16 +2985,37 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         if(!selectedCover){toast('Please select a cover image first.');$('cover-zone')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
         if(!selectedPages.length){toast('Please add at least one handwritten note page.');$('pages-zone')?.scrollIntoView({behavior:'smooth',block:'center'});return;}
         if(selectedPages.length>18){toast('A note can have at most 18 pages.');return;}
-        const btn=$('publish-btn');btn.disabled=true;btn.textContent='Compressing & uploading…';
+        const btn=$('publish-btn');btn.disabled=true;btn.textContent='Compressing & uploading…';publishController=new AbortController();
         try{
           const fd=new FormData();fd.append('consent','yes');fd.append('title',$('note-title-input').value);fd.append('className',$('class-input').value);
           fd.append('description',$('preview-input').value);fd.append('keywords',$('keywords-input').value);
-          fd.append('cover',await shrink(selectedCover));for(const f of selectedPages)fd.append('pages[]',await shrink(f));
-          await api('publish',fd);
+          fd.append('cover',await shrink(selectedCover));for(const f of selectedPages){if(publishController.signal.aborted)throw new DOMException('Upload cancelled','AbortError');fd.append('pages[]',await shrink(f));}
+          if(publishController.signal.aborted)throw new DOMException('Upload cancelled','AbortError');await api('publish',fd);
           form.reset();selectedCover=null;selectedPages=[];const p=$('image-preview');p.removeAttribute('src');p.style.display='none';if($('cover-meta'))$('cover-meta').textContent='No file selected';$('cover-zone')?.classList.remove('has-file');hide(overlay);
           await refresh();toast('Your handwritten note was published. +1 point earned.');
-        }finally{btn.disabled=false;btn.textContent='Publish note (+1 pt)';}
+        }catch(err){if(err?.name==='AbortError'){hide(overlay);toast('Upload cancelled.');return;}throw err;}finally{publishController=null;btn.disabled=false;btn.textContent='Publish note (+1 pt)';}
       }));
+      on('cancel-upload-btn','click',()=>{if(publishController)publishController.abort();});
+      // Page preview uses a fixed 4:3 viewing frame without cropping the original page.
+      function showPagePreview(n,page){
+        $('page-preview-title').textContent=`${n.title} · Page ${page}`;
+        $('page-preview-image').src=img(n,'preview',page);
+        show($('page-preview-overlay'));
+      }
+      async function savePage(n,page){
+        const r=await fetch(img(n,'page',page),{credentials:'same-origin'});
+        if(!r.ok)throw new Error('Could not download this page. Please try again.');
+        const blob=await r.blob(),u=URL.createObjectURL(blob),ext=(blob.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+        const a=el('a',{href:u,download:`${n.title.replace(/[^\p{L}\p{N}_-]+/gu,'-')}-page-${page}.${ext}`});
+        document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+      }
+      async function downloadOnePage(n,page){
+        if(needLogin())return;
+        if(!user||Number(user.points)<1){toast('Not enough points. You need 1 point to download this page.');return;}
+        // The server must deduct exactly one point atomically before returning success.
+        await api('download-page',{id:n.id,page});
+        await savePage(n,page);await refresh();toast('Page downloaded. 1 point spent.');
+      }
       // Unlock (server takes the points) and download
       async function unlock(){
         if(needLogin())return false;
@@ -2997,12 +3024,12 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       }
       on('lock-action-btn','click',act('unlock',async()=>{await unlock();}));
       on('download-note','click',act('download',async()=>{
-        if(!await unlock())return;const n=activeNote;
-        for(let i=1;i<=n.pages;i++){
-          const r=await fetch(img(n,'page',i),{credentials:'same-origin'});if(!r.ok)throw new Error('Could not download a page. Please try again.');
-          const blob=await r.blob(),u=URL.createObjectURL(blob),a=el('a',{href:u,download:`${n.title.replace(/[^\p{L}\p{N}_-]+/gu,'-')}-page-${i}.${blob.type.split('/')[1].replace('jpeg','jpg')}`});
-          document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
-        }
+        if(needLogin())return;const n=activeNote,total=Number(n.pages)||0;
+        if(!total)return;
+        if(!n.unlocked&&Number(user?.points||0)<total){toast(`Not enough points. You need ${total} points to download all ${total} pages.`);return;}
+        if(!await unlock())return;
+        for(let i=1;i<=total;i++)await savePage(n,i);
+        toast(`${total} pages downloaded.`);
       }));
       on('nice-work-btn','click',act('like',async()=>{if(needLogin())return;await api('like',{id:activeNote.id});await refresh();}));
       let armed;on('delete-note-btn','click',act('delete',async()=>{
@@ -3218,6 +3245,24 @@ run();})();
   .brand-logo { width: 62px !important; height: 48px !important; min-width: 62px !important; flex-basis: 62px !important; }
   .brand { gap: 7px !important; }
 }
+
+/* Individual page preview and download controls */
+.note-page-item{min-width:0;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.note-page-label{font-size:12px;font-weight:700;color:var(--ink)}
+.note-page-actions{display:flex;gap:7px;justify-content:flex-end;margin:5px 0 7px}
+.page-icon-btn{width:34px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fbf8f4;color:var(--ink);font-size:18px;display:grid;place-items:center}
+.page-icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.note-page-thumb{display:block;width:100%;height:150px;object-fit:contain;background:#f5f2ee;border-radius:8px}
+.page-preview-dialog{width:min(720px,100%)}
+.page-preview-dialog-body{display:grid;justify-items:center;gap:10px}
+.page-preview-frame{width:min(100%,560px);aspect-ratio:4/3;background:#f2efeb;display:grid;place-items:center;overflow:hidden;border-radius:10px;position:relative}
+.page-preview-frame img{width:100%;height:100%;object-fit:contain}
+.page-preview-frame .page-watermark{font-size:clamp(12px,2vw,18px)}
+.page-preview-hint{margin:0;color:var(--muted);font-size:11px}
+.thumb{aspect-ratio:3/4}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.thumb>button:not(.thumb.add){position:absolute;right:6px;top:6px;width:27px;height:27px;border:0;border-radius:50%;background:#fff;color:#a52f3c;font-size:19px;font-weight:700;line-height:1;box-shadow:0 2px 8px #0002;z-index:2}
+@media(max-width:640px){.note-page-thumb{height:135px}.page-preview-dialog{max-height:90vh}}
 </style>
 <script id="notebook-nepal-force-light-theme">
   // Clear a previously saved dark-theme attribute from older previews.
