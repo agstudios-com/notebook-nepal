@@ -2092,6 +2092,11 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           <span class="points-badge" id="points-badge" hidden>
              <strong id="user-points">0</strong> pts
           </span>
+          <button class="btn btn-quiet" id="auth-btn" type="button">Sign in</button>
+          <button class="btn btn-quiet" id="profile-btn" type="button" hidden>
+            <span id="user-name">Account</span>
+          </button>
+          <button class="btn btn-quiet" id="signout-btn" type="button" hidden>Sign out</button>
           <button
             class="btn btn-quiet icon-btn"
             id="install-app-btn"
@@ -2109,11 +2114,15 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             aria-label="Change language"
             title="Change language"
           >नेपाली</button>
-          <button class="btn btn-quiet" id="auth-btn" type="button">Sign in</button>
-          <button class="btn btn-quiet" id="profile-btn" type="button" hidden>
-            <span id="user-name">Account</span>
+          <button
+            class="btn btn-quiet icon-btn"
+            id="settings-btn"
+            type="button"
+            aria-label="Settings"
+            title="Settings"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
-          <button class="btn btn-quiet" id="signout-btn" type="button" hidden>Sign out</button>
           <button class="btn btn-primary" id="open-upload" type="button">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> <span>Share a note</span>
           </button>
@@ -2146,7 +2155,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           <div>
             <h2 id="library-heading">Explore the library</h2>
             <p id="library-subtitle">
-              Browse handwritten notes. Download pages for 1 point per page.
+              Browse handwritten notes. Unlock any note for 1 point. Notes from every class also appear in Global.
             </p>
           </div>
           <div class="head-actions">
@@ -2162,7 +2171,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           <label>
             <span class="sr-only">Filter by class</span>
             <select class="field" id="class-filter">
-              <option value="all">All classes</option>
+              <option value="all">Global (All classes)</option>
               <option value="8">Class 8</option>
               <option value="9">Class 9</option>
               <option value="10">Class 10</option>
@@ -2208,6 +2217,155 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         </div>
       </div>
     </footer>
+
+    <!-- Settings Modal -->
+    <div class="overlay" id="settings-overlay" role="dialog" aria-modal="true" aria-labelledby="settings-heading" hidden>
+      <section class="dialog settings-dialog">
+        <div class="dialog-head">
+          <h2 id="settings-heading">Settings</h2>
+          <button class="close" type="button" data-close="settings-overlay" aria-label="Close">×</button>
+        </div>
+        <div class="dialog-body settings-body">
+          <div class="settings-section">
+            <h4 class="settings-title">Appearance &amp; Themes</h4>
+            <p class="hint">Warm Paper &amp; Midnight Dark are free. Unlock extra themes by supporting with a quick ad view.</p>
+            <div class="theme-grid" id="theme-grid"></div>
+          </div>
+
+          <div class="settings-section">
+            <h4 class="settings-title">Language</h4>
+            <div class="settings-row">
+              <div>
+                <strong>Display language</strong>
+                <small>Switch interface text between English and नेपाली</small>
+              </div>
+              <select class="field settings-select" id="settings-lang">
+                <option value="en">English</option>
+                <option value="ne">नेपाली</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h4 class="settings-title">Library &amp; Reading</h4>
+            <div class="settings-row">
+              <div>
+                <strong>Default home view</strong>
+                <small>Choose Global or a specific class when opening the site</small>
+              </div>
+              <select class="field settings-select" id="settings-default-class">
+                <option value="all">Global (All classes)</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div>
+                <strong>Default sort order</strong>
+                <small>How notes are ordered when you visit</small>
+              </div>
+              <select class="field settings-select" id="settings-default-sort">
+                <option value="appreciated">Most appreciated</option>
+                <option value="newest">Newest first</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div>
+                <strong>Card layout</strong>
+                <small>Switch between standard and compact note cards</small>
+              </div>
+              <select class="field settings-select" id="settings-density">
+                <option value="standard">Standard grid</option>
+                <option value="compact">Compact grid</option>
+              </select>
+            </div>
+            <label class="settings-row settings-toggle">
+              <div>
+                <strong>Background study doodles</strong>
+                <small>Show floating study icons behind the library</small>
+              </div>
+              <input type="checkbox" id="settings-doodles" checked />
+            </label>
+            <label class="settings-row settings-toggle">
+              <div>
+                <strong>Reduce animations</strong>
+                <small>Pause background motion for distraction-free reading</small>
+              </div>
+              <input type="checkbox" id="settings-reduce-motion" />
+            </label>
+          </div>
+
+          <div class="settings-section">
+            <h4 class="settings-title">Classes</h4>
+            <div class="settings-row">
+              <div>
+                <strong>Create a new class</strong>
+                <small>Each class has its own feed, and notes also appear in Global</small>
+              </div>
+              <button class="btn btn-quiet btn-sm" type="button" id="settings-new-class-btn">+ New class</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h4 class="settings-title">Tools &amp; Support</h4>
+            <div class="settings-actions-grid">
+              <button class="btn btn-quiet btn-sm" type="button" id="settings-gift-btn">Redeem gift code</button>
+              <button class="btn btn-quiet btn-sm" type="button" id="settings-privacy-btn">Privacy Policy</button>
+              <button class="btn btn-quiet btn-sm" type="button" id="settings-terms-btn">Terms &amp; Conditions</button>
+              <a class="btn btn-quiet btn-sm" href="mailto:support@notebooknepal.xyz">Contact support</a>
+              <button class="btn btn-danger btn-sm" type="button" id="settings-reset-btn">Reset settings</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Create Class Modal -->
+    <div class="overlay overlay-top" id="class-overlay" role="dialog" aria-modal="true" aria-labelledby="class-heading" hidden>
+      <section class="dialog dialog-narrow">
+        <div class="dialog-head">
+          <h2 id="class-heading">Create new class</h2>
+          <button class="close" type="button" data-close="class-overlay" aria-label="Close">×</button>
+        </div>
+        <div class="dialog-body">
+          <p class="hint" style="margin-bottom:12px">Add a class or batch (e.g. <strong>BSc CSIT</strong>, <strong>SEE 2083</strong>, <strong>A-Level</strong>). Its notes appear in its own view and in Global.</p>
+          <form id="class-form">
+            <div class="form-row">
+              <label for="new-class-name">Class name *</label>
+              <input class="field" id="new-class-name" maxlength="40" required placeholder="e.g. BSc CSIT Sem 1" />
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-quiet" type="button" data-close="class-overlay">Cancel</button>
+              <button class="btn btn-primary" type="submit">Add class</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- Unlock Theme (Ad Support) Modal -->
+    <div class="overlay overlay-top" id="ad-unlock-overlay" role="dialog" aria-modal="true" aria-labelledby="ad-unlock-heading" hidden>
+      <section class="dialog dialog-narrow">
+        <div class="dialog-head">
+          <h2 id="ad-unlock-heading">Unlock theme</h2>
+          <button class="close" type="button" data-close="ad-unlock-overlay" aria-label="Close">×</button>
+        </div>
+        <div class="dialog-body ad-unlock-body">
+          <p id="ad-unlock-desc" class="hint" style="margin:0 0 12px">Keep the home page clean — view this quick sponsor box in Settings to unlock the theme permanently on this device.</p>
+          <div class="ad-slot-box" id="settings-ad-slot">
+            <span class="ad-badge">Sponsored</span>
+            <ins class="adsbygoogle"
+              style="display:block;min-height:120px"
+              data-ad-client="ca-pub-7364564743267391"
+              data-ad-format="auto"
+              data-full-width-responsive="true"></ins>
+            <p class="hint" id="ad-fallback-msg" style="margin:8px 0 0">Ad slot ready — wait a few seconds below to unlock.</p>
+          </div>
+          <div class="form-actions" style="margin-top:14px">
+            <button class="btn btn-quiet" type="button" data-close="ad-unlock-overlay">Cancel</button>
+            <button class="btn btn-primary" type="button" id="ad-unlock-confirm" disabled>Unlock in 5s…</button>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <!-- Note Reader Modal -->
     <div
@@ -2275,6 +2433,16 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             </button>
           </div>
 
+          <!-- Minimal display ad inside note preview -->
+          <div class="note-preview-ad" id="note-preview-ad" aria-label="Sponsored">
+            <span class="note-preview-ad-label">Ad</span>
+            <ins class="adsbygoogle"
+              style="display:block;min-height:60px"
+              data-ad-client="ca-pub-7364564743267391"
+              data-ad-format="horizontal"
+              data-full-width-responsive="true"></ins>
+          </div>
+
           <!-- Comments & Q&A Section -->
           <section class="comments-section" id="comments-section" hidden>
             <div class="comments-head">
@@ -2310,6 +2478,14 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             <span class="page-watermark">NOTEBOOK NEPAL · PREVIEW</span>
           </div>
           <p class="page-preview-hint">Preview · 4:3</p>
+          <div class="note-preview-ad note-preview-ad-compact" id="page-preview-ad" aria-label="Sponsored">
+            <span class="note-preview-ad-label">Ad</span>
+            <ins class="adsbygoogle"
+              style="display:block;min-height:50px"
+              data-ad-client="ca-pub-7364564743267391"
+              data-ad-format="horizontal"
+              data-full-width-responsive="true"></ins>
+          </div>
         </div>
       </section>
     </div>
@@ -2928,28 +3104,40 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         $('results-count').textContent=`Showing ${list.length} ${list.length===1?'note':'notes'}`;
       }
       function fillNote(n){
-        activeNote=n;const own=n.ownerId===user?.id;
+        activeNote=n;const own=n.ownerId===user?.id;const canView=Boolean(own||n.unlocked);
         $('note-title').textContent=n.title;$('note-badges').textContent=`Class ${n.className} · ${n.pages} pages`;$('note-content').textContent=n.description;
         $('nice-work-count').textContent=n.appreciations;$('nice-work-btn').disabled=n.liked;$('note-author-btn').textContent=n.ownerName;
         $('note-date').textContent=' on '+new Date(n.createdAt).toLocaleDateString();$('delete-note-btn').hidden=!own;
         $('note-cover').innerHTML='';$('note-cover').append(el('img',{alt:'Cover',src:img(n,'cover')}));
         const list=$('note-attachments-list');list.innerHTML='';
-        for(let i=1;i<=n.pages;i++){
-          const row=el('div',{className:'attachment-item note-page-item'});
-          const label=el('div',{className:'note-page-label',textContent:`Page ${i}`});
-          const pic=el('img',{alt:`Handwritten page ${i}`,loading:'lazy',src:img(n,'preview',i)});
-          pic.className='note-page-thumb';
-          const actions=el('div',{className:'note-page-actions'});
-          const preview=el('button',{type:'button',className:'page-icon-btn',textContent:'◉',title:`Preview this page`,ariaLabel:`Preview this page`});
-          preview.addEventListener('click',()=>showPagePreview(n,i));
-          const download=el('button',{type:'button',className:'page-icon-btn',textContent:'↓',title:`Download this page · 1 point`,ariaLabel:`Download this page for 1 point`});
-          download.addEventListener('click',act('download-page-'+i,async()=>downloadOnePage(n,i)));
-          actions.append(preview,download);row.append(label,actions,pic);list.append(row);
+        if(canView){
+          for(let i=1;i<=n.pages;i++){
+            const row=el('div',{className:'attachment-item note-page-item'});
+            const label=el('div',{className:'note-page-label',textContent:`Page ${i}`});
+            const pic=el('img',{alt:`Handwritten page ${i}`,loading:'lazy',src:img(n,'page',i)});
+            pic.className='note-page-thumb';
+            const actions=el('div',{className:'note-page-actions'});
+            const preview=el('button',{type:'button',className:'page-icon-btn',textContent:'◉',title:'View this page',ariaLabel:'View this page'});
+            preview.addEventListener('click',()=>showPagePreview(n,i));
+            const download=el('button',{type:'button',className:'page-icon-btn',textContent:'↓',title:'Download this page',ariaLabel:'Download this page'});
+            download.addEventListener('click',act('download-page-'+i,async()=>savePage(n,i)));
+            actions.append(preview,download);row.append(label,actions,pic);list.append(row);
+          }
+          $('note-attachments').hidden=!n.pages;
+          $('note-lock-box').hidden=true;
+          $('download-note').textContent=`Download all ${n.pages} page${n.pages===1?'':'s'}`;
+        }else{
+          $('note-attachments').hidden=true;
+          $('note-lock-box').hidden=false;
+          $('lock-title').textContent='Locked note';
+          $('lock-desc').textContent=user
+            ?`Spend 1 point to unlock and view all ${n.pages} page${n.pages===1?'':'s'} of this note. You have ${Number(user.points)||0} point${Number(user.points)===1?'':'s'}.`
+            :`Sign in and spend 1 point to unlock and view all ${n.pages} page${n.pages===1?'':'s'} of this note.`;
+          $('lock-action-btn').textContent='Unlock note (1 point)';
+          $('download-note').textContent='Unlock note (1 point)';
         }
-        $('note-attachments').hidden=!n.pages;
-        $('download-note').textContent=`Download all ${n.pages} pages · ${n.pages} point${n.pages===1?'':'s'}`;
-        $('note-lock-box').hidden=true;
         $('comments-section').hidden=false;
+        if(window.adsbygoogle&&!$('note-preview-ad')?.dataset.loaded){try{window.adsbygoogle.push({});if($('note-preview-ad'))$('note-preview-ad').dataset.loaded='1';}catch{}}
       }
       async function openNote(n){fillNote(n);$('comments-list').innerHTML='';$('comments-count').textContent='0 comments';show($('note-overlay'));try{await drawComments();}catch(err){toast(err.message);}}
       async function drawComments(){
@@ -2995,11 +3183,14 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         }catch(err){if(err?.name==='AbortError'){hide(overlay);toast('Upload cancelled.');return;}throw err;}finally{publishController=null;btn.disabled=false;btn.textContent='Publish note (+1 pt)';}
       }));
       on('cancel-upload-btn','click',()=>{if(publishController)publishController.abort();});
-      // Page preview uses a fixed 4:3 viewing frame without cropping the original page.
+      // Full page view (only allowed after unlocking the note for 1 point, or for the owner).
       function showPagePreview(n,page){
+        const own=n.ownerId===user?.id;
+        if(!own&&!n.unlocked){toast('Unlock this note for 1 point to view its pages.');return;}
         $('page-preview-title').textContent=`${n.title} · Page ${page}`;
-        $('page-preview-image').src=img(n,'preview',page);
+        $('page-preview-image').src=img(n,'page',page);
         show($('page-preview-overlay'));
+        if(window.adsbygoogle&&!$('page-preview-ad')?.dataset.loaded){try{window.adsbygoogle.push({});if($('page-preview-ad'))$('page-preview-ad').dataset.loaded='1';}catch{}}
       }
       async function savePage(n,page){
         const r=await fetch(img(n,'page',page),{credentials:'same-origin'});
@@ -3008,42 +3199,30 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         const a=el('a',{href:u,download:`${n.title.replace(/[^\p{L}\p{N}_-]+/gu,'-')}-page-${page}.${ext}`});
         document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
       }
-      async function downloadOnePage(n,page){
-        if(needLogin())return;
-        if(!user||Number(user.points)<1){toast('Not enough points. You need 1 point to download this page.');return;}
-        // The server must deduct exactly one point atomically before returning success.
-        await api('download-page',{id:n.id,page});
-        await savePage(n,page);await refresh();toast('Page downloaded. 1 point spent.');
-      }
-      // Unlock (server takes the points) and download
+      // Unlock (server takes 1 point once)
       async function unlock(){
         if(needLogin())return false;
-        if(!activeNote.unlocked){await api('unlock',{id:activeNote.id});await refresh();}
+        const own=activeNote?.ownerId===user?.id;
+        if(own||activeNote?.unlocked)return true;
+        if(!user||Number(user.points)<1){
+          toast('Not enough points! Upload a note (+1 pt) to unlock other students’ notes.');
+          return false;
+        }
+        await api('unlock',{id:activeNote.id});
+        await refresh();
+        toast('Note unlocked! 1 point spent.');
         return true;
       }
       on('lock-action-btn','click',act('unlock',async()=>{await unlock();}));
       on('download-note','click',act('download-all',async()=>{
-        if(needLogin())return;
+        if(!activeNote)return;
+        if(!await unlock())return;
         const n=activeNote,total=Number(n?.pages)||0;
-        if(!n||!total)return;
-
-        // Check the full cost before starting so the user never gets a partial
-        // download simply because their point balance is too low.
-        const balance=Number(user?.points)||0;
-        if(balance<total){
-          const shortfall=total-balance;
-          toast(`Not enough points. This note has ${total} pages and costs ${total} points. You have ${balance} points and need ${shortfall} more.`);
-          return;
-        }
-
-        // Each page is charged individually by the server. The balance check
-        // above happens first, before any points are spent or files are saved.
+        if(!total)return;
         for(let page=1;page<=total;page++){
-          await api('download-page',{id:n.id,page});
           await savePage(n,page);
         }
-        await refresh();
-        toast(`All ${total} pages downloaded. ${total} points spent.`);
+        toast(`Downloaded all ${total} page${total===1?'':'s'}.`);
       }));
       on('nice-work-btn','click',act('like',async()=>{if(needLogin())return;await api('like',{id:activeNote.id});await refresh();}));
       let armed;on('delete-note-btn','click',act('delete',async()=>{
@@ -3113,14 +3292,16 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       document.querySelectorAll('.nn-owner').forEach(x=>x.textContent=window.NN_OWNER.name);document.querySelectorAll('.nn-email').forEach(x=>x.textContent=window.NN_OWNER.email);
       on('search','input',render);on('class-filter','change',render);on('sort-select','change',render);$('year').textContent=new Date().getFullYear();
 
-      // Header layout, My notes, gift codes
+      // Header layout, My notes (gift code & language moved cleanly into Settings)
       const mid=document.createElement('div');mid.className='nav-mid';const right=document.querySelector('.nav-actions');right.before(mid);
-      const gift=document.createElement('button');gift.type='button';gift.className='btn btn-quiet';gift.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z"/></svg>';gift.setAttribute('aria-label','Redeem a gift code');
-      if($('lang-toggle'))right.prepend($('lang-toggle'));right.prepend(gift);
       const my=document.createElement('button');my.type='button';my.className='btn btn-quiet';my.id='my-notes-btn';my.textContent='My notes';
       $('points-badge').prepend('Balance: ');mid.append($('points-badge'),my,$('open-upload'));
       my.addEventListener('click',()=>{if(needLogin())return;mine=!mine;my.classList.toggle('btn-primary',mine);my.classList.toggle('btn-quiet',!mine);render();if(mine)document.querySelector('.library').scrollIntoView();});
-      gift.addEventListener('click',()=>{if(!needLogin()){$('gift-status').textContent='';show($('gift-overlay'));}});
+      on('settings-gift-btn','click',()=>{if(!needLogin()){hide($('settings-overlay'));$('gift-status').textContent='';show($('gift-overlay'));}});
+      on('settings-privacy-btn','click',()=>{hide($('settings-overlay'));show($('privacy-overlay'));});
+      on('settings-terms-btn','click',()=>{hide($('settings-overlay'));show($('terms-overlay'));});
+      on('settings-btn','click',()=>{window.NNRefreshSettings?.();show($('settings-overlay'));});
+      on('settings-new-class-btn','click',()=>{hide($('settings-overlay'));show($('class-overlay'));$('new-class-name')?.focus();});
       on('gift-form','submit',act('gift',async f=>{const st=$('gift-status');st.textContent='';
         try{const r=await api('redeem',{code:$('gift-input').value});f.reset();hide($('gift-overlay'));await refresh();toast(`Code accepted. +${r.added} points.`);}catch(err){st.textContent=err.message;}}));
       // Compress to at most about 200 KB
@@ -3190,57 +3371,16 @@ const skip='.terms-body,#note-title,#note-content,.note-card h3,.note-card p,.no
 let lang=localStorage.getItem('nnLang')||'en';const seen=new WeakMap();
 const tr=v=>{const k=v.replace(/\s+/g,' ').trim();if(D[k])return v.replace(v.trim(),D[k]);for(const[r,t]of P)if(r.test(k))return k.replace(r,t);return v;};
 const set=(o,key,id)=>{let m=seen.get(o)||{};seen.set(o,m);const cur=o[key];let x=m[id];if(!x||cur!==x.out)x=m[id]={en:cur};x.out=lang==='ne'?tr(x.en):x.en;if(x.out!==cur)o[key]=x.out;};
-const apply=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!n.parentElement.closest(skip))set(n,'nodeValue','t');document.querySelectorAll('[placeholder]').forEach(e=>set(e,'placeholder','p'));document.documentElement.lang=lang;document.getElementById('lang-toggle').textContent=lang==='ne'?'English':'नेपाली';};
+const apply=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!n.parentElement.closest(skip))set(n,'nodeValue','t');document.querySelectorAll('[placeholder]').forEach(e=>set(e,'placeholder','p'));document.documentElement.lang=lang;const lt=document.getElementById('lang-toggle');if(lt)lt.textContent=lang==='ne'?'English':'नेपाली';const sl=document.getElementById('settings-lang');if(sl)sl.value=lang;};
 const mo=new MutationObserver(()=>run());
 function run(){mo.disconnect();apply();mo.observe(document.body,{childList:true,subtree:true,characterData:true});}
-document.getElementById('lang-toggle').addEventListener('click',()=>{lang=lang==='ne'?'en':'ne';localStorage.setItem('nnLang',lang);run();});
+window.NNSetLang=next=>{lang=next==='ne'?'ne':'en';localStorage.setItem('nnLang',lang);run();};
+const ltBtn=document.getElementById('lang-toggle');if(ltBtn)ltBtn.addEventListener('click',()=>window.NNSetLang(lang==='ne'?'en':'ne'));
 run();})();
 </script>
 
-<style id="notebook-nepal-light-theme-logo-fix">
-/* Notebook Nepal: keep the interface in its intended light theme. */
-:root, html, body, [data-theme="dark"] {
-  color-scheme: light !important;
-  --bg: #fbf8f4 !important;
-  --ink: #29364b !important;
-  --muted: #728094 !important;
-  --accent: #b83d4b !important;
-  --accent-soft: #f8e8e9 !important;
-  --green: #47776c !important;
-  --green-soft: #e8f1ed !important;
-  --yellow: #d5a13b !important;
-  --line: #e9e2d9 !important;
-  --white: #ffffff !important;
-  --shadow: 0 14px 38px rgba(41, 54, 75, 0.08) !important;
-  background-color: #fbf8f4 !important;
-  color: #29364b !important;
-}
-[data-theme="dark"] .topbar { background: rgba(251,248,244,.94) !important; }
-[data-theme="dark"] .btn-quiet,
-[data-theme="dark"] .toolbar,
-[data-theme="dark"] .field,
-[data-theme="dark"] .card,
-[data-theme="dark"] .mode-tabs,
-[data-theme="dark"] .dialog,
-[data-theme="dark"] .dialog-head,
-[data-theme="dark"] .badge-card,
-[data-theme="dark"] .request-card { background: #fff !important; color: #29364b !important; }
-[data-theme="dark"] .close { background: #f1ece5 !important; color: #29364b !important; }
-[data-theme="dark"] .tag { background: #f3eee8 !important; color: #728094 !important; }
-[data-theme="dark"] .empty { background: rgba(255,255,255,.78) !important; border-color: #e9e2d9 !important; }
-[data-theme="dark"] .note-text,
-[data-theme="dark"] .terms-body,
-[data-theme="dark"] .preview { color: #29364b !important; }
-[data-theme="dark"] .points-badge { border-color: #dce9df !important; }
-[data-theme="dark"] .streak-badge { background: #f8f0e4 !important; border-color: #ead9bd !important; color: #8b6421 !important; }
-[data-theme="dark"] .btn-danger { background: #fff0ef !important; color: #a52f2a !important; border-color: #f0d1ce !important; }
-[data-theme="dark"] .badge-card.earned { background: #f8f3ed !important; border-color: #e9e2d9 !important; }
-[data-theme="dark"] .badge-card.locked .badge-icon { background: #f3eee8 !important; }
-[data-theme="dark"] .terms-body code { background: #f3eee8 !important; color: #29364b !important; }
-[data-theme="dark"] .author-link { color: #29364b !important; text-decoration-color: #c8c0b5 !important; }
-[data-theme="dark"] .lock-box { border-color: #d3c9be !important; }
-
-/* The source logo is a wide, detailed emblem. Give it enough room to remain legible. */
+<style id="notebook-nepal-themes-and-settings">
+/* Logo sizing (preserved from GitHub design) */
 .brand { display: flex; align-items: center; gap: 10px !important; min-width: 0; }
 .brand-logo {
   width: 76px !important;
@@ -3260,16 +3400,172 @@ run();})();
   .brand { gap: 7px !important; }
 }
 
+/* 6 User-Selectable Themes */
+:root, [data-theme="warm"] {
+  color-scheme: light;
+  --bg: #fbf8f4;
+  --ink: #29364b;
+  --muted: #728094;
+  --accent: #b83d4b;
+  --accent-soft: #f8e8e9;
+  --green: #47776c;
+  --green-soft: #e8f1ed;
+  --yellow: #d5a13b;
+  --line: #e9e2d9;
+  --white: #ffffff;
+  --shadow: 0 14px 38px rgba(41, 54, 75, 0.08);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14171c;
+  --ink: #ece9e2;
+  --muted: #98a2b3;
+  --accent: #e06d7a;
+  --accent-soft: #3a2024;
+  --green: #72b09c;
+  --green-soft: #1b2e28;
+  --yellow: #e5b34a;
+  --line: #282e39;
+  --white: #1c2027;
+  --shadow: 0 14px 38px rgba(0, 0, 0, 0.36);
+}
+[data-theme="forest"] {
+  color-scheme: light;
+  --bg: #f3f7f4;
+  --ink: #1e332a;
+  --muted: #5a7267;
+  --accent: #2f7d57;
+  --accent-soft: #e1efe7;
+  --green: #256447;
+  --green-soft: #dcece3;
+  --yellow: #c89a2c;
+  --line: #d4e2d9;
+  --white: #ffffff;
+  --shadow: 0 14px 38px rgba(30, 51, 42, 0.08);
+}
+[data-theme="ocean"] {
+  color-scheme: light;
+  --bg: #f2f6fa;
+  --ink: #1b2e45;
+  --muted: #5b718a;
+  --accent: #2563eb;
+  --accent-soft: #e3edff;
+  --green: #0f766e;
+  --green-soft: #dcf2ef;
+  --yellow: #d99b26;
+  --line: #d4dfeb;
+  --white: #ffffff;
+  --shadow: 0 14px 38px rgba(27, 46, 69, 0.08);
+}
+[data-theme="sepia"] {
+  color-scheme: light;
+  --bg: #f5efe2;
+  --ink: #3c2f23;
+  --muted: #766452;
+  --accent: #a65c2e;
+  --accent-soft: #f0dfd1;
+  --green: #58724b;
+  --green-soft: #e5ebde;
+  --yellow: #c89428;
+  --line: #dfd3be;
+  --white: #fdfaf3;
+  --shadow: 0 14px 38px rgba(60, 47, 35, 0.09);
+}
+[data-theme="sunset"] {
+  color-scheme: light;
+  --bg: #fdf5f1;
+  --ink: #3a2626;
+  --muted: #7d5f5f;
+  --accent: #d95f36;
+  --accent-soft: #fbe4dc;
+  --green: #4c7a6b;
+  --green-soft: #e5f0ec;
+  --yellow: #e0a02c;
+  --line: #eedcd4;
+  --white: #ffffff;
+  --shadow: 0 14px 38px rgba(58, 38, 38, 0.08);
+}
+
+/* Apply theme variables consistently across surfaces */
+body { background: var(--bg) !important; color: var(--ink) !important; }
+.topbar { background: var(--bg) !important; border-bottom-color: var(--line) !important; }
+.btn-quiet, .toolbar, .field, .card, .note-card, .mode-tabs, .dialog, .dialog-head, .note-page-item, .request-card {
+  background: var(--white) !important;
+  color: var(--ink) !important;
+  border-color: var(--line) !important;
+}
+.close { background: var(--bg) !important; color: var(--ink) !important; }
+.note-text, .terms-body, .preview { color: var(--ink) !important; opacity: 0.9; }
+.study-doodles svg.doodle { color: var(--ink) !important; stroke: var(--ink) !important; }
+[data-theme="dark"] .study-doodles { opacity: 0.16 !important; }
+body[data-doodles="off"] .study-doodles { display: none !important; }
+body[data-motion="reduced"] .study-doodles svg.doodle { animation: none !important; }
+body[data-density="compact"] #notes-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important; gap: 12px !important; }
+body[data-density="compact"] .note-card { padding: 11px !important; }
+body[data-density="compact"] .note-card img { height: 120px !important; object-fit: cover !important; }
+
+/* Settings Modal */
+.settings-dialog { width: min(560px, 100%); }
+.settings-body { display: grid; gap: 18px; }
+.settings-section { display: grid; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.settings-section:last-child { border-bottom: 0; padding-bottom: 0; }
+.settings-title { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: var(--muted); font-weight: 800; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 6px 0; }
+.settings-row strong { display: block; font-size: 13px; color: var(--ink); }
+.settings-row small { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.settings-select { width: auto !important; min-width: 148px; padding: 8px 10px !important; font-size: 12.5px !important; }
+.settings-toggle { cursor: pointer; }
+.settings-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex: 0 0 18px; cursor: pointer; }
+.settings-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.settings-actions-grid .btn, .settings-actions-grid a.btn { text-decoration: none; justify-content: center; }
+
+/* Theme Picker Cards */
+.theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.theme-card {
+  position: relative;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  padding: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s, transform .14s;
+}
+.theme-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.theme-swatch { display: flex; height: 22px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(0,0,0,.08); }
+.theme-swatch span { flex: 1; }
+.theme-card strong { font-size: 12px; line-height: 1.2; }
+.theme-card small { font-size: 10px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.theme-card.locked small { color: var(--accent); }
+
+/* Ad Support Box inside Settings Modal */
+.ad-slot-box { border: 1px dashed var(--line); border-radius: 12px; padding: 14px; background: var(--bg); text-align: center; }
+.ad-badge { display: inline-block; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; margin-bottom: 8px; }
+.note-preview-ad { position: relative; margin: 14px 0 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow: hidden; }
+.note-preview-ad-compact { width: min(100%, 560px); margin: 4px 0 0; }
+.note-preview-ad-label { position: absolute; top: 4px; right: 6px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); opacity: 0.75; pointer-events: none; z-index: 1; }
+
+@media (max-width: 560px) {
+  .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .settings-actions-grid { grid-template-columns: 1fr; }
+  .settings-row { flex-wrap: wrap; }
+  .settings-select { width: 100% !important; }
+}
+
 /* Individual page preview and download controls */
-.note-page-item{min-width:0;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.note-page-item{min-width:0;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--white)}
 .note-page-label{font-size:12px;font-weight:700;color:var(--ink)}
 .note-page-actions{display:flex;gap:7px;justify-content:flex-end;margin:5px 0 7px}
-.page-icon-btn{width:34px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fbf8f4;color:var(--ink);font-size:18px;display:grid;place-items:center}
+.page-icon-btn{width:34px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:18px;display:grid;place-items:center}
 .page-icon-btn:hover{border-color:var(--accent);color:var(--accent)}
-.note-page-thumb{display:block;width:100%;height:150px;object-fit:contain;background:#f5f2ee;border-radius:8px}
+.note-page-thumb{display:block;width:100%;height:150px;object-fit:contain;background:var(--bg);border-radius:8px}
 .page-preview-dialog{width:min(720px,100%)}
 .page-preview-dialog-body{display:grid;justify-items:center;gap:10px}
-.page-preview-frame{width:min(100%,560px);aspect-ratio:4/3;background:#f2efeb;display:grid;place-items:center;overflow:hidden;border-radius:10px;position:relative}
+.page-preview-frame{width:min(100%,560px);aspect-ratio:4/3;background:var(--bg);display:grid;place-items:center;overflow:hidden;border-radius:10px;position:relative}
 .page-preview-frame img{width:100%;height:100%;object-fit:contain}
 .page-preview-frame .page-watermark{font-size:clamp(12px,2vw,18px)}
 .page-preview-hint{margin:0;color:var(--muted);font-size:11px}
@@ -3278,10 +3574,239 @@ run();})();
 .thumb>button:not(.thumb.add){position:absolute;right:6px;top:6px;width:27px;height:27px;border:0;border-radius:50%;background:#fff;color:#a52f3c;font-size:19px;font-weight:700;line-height:1;box-shadow:0 2px 8px #0002;z-index:2}
 @media(max-width:640px){.note-page-thumb{height:135px}.page-preview-dialog{max-height:90vh}}
 </style>
-<script id="notebook-nepal-force-light-theme">
-  // Clear a previously saved dark-theme attribute from older previews.
-  document.documentElement.removeAttribute('data-theme');
-  document.body && document.body.removeAttribute('data-theme');
+<script id="notebook-nepal-settings-controller">
+(() => {
+  const S_KEY = 'nnSettings_v1';
+  const C_KEY = 'nnCustomClasses_v1';
+  const U_KEY = 'nnUnlockedThemes_v1';
+  const BASE_CLASSES = [
+    { id: '8', name: 'Class 8' },
+    { id: '9', name: 'Class 9' },
+    { id: '10', name: 'Class 10' },
+    { id: '11', name: 'Class 11' },
+    { id: '12', name: 'Class 12' },
+  ];
+  const THEMES = [
+    { id: 'warm', name: 'Warm Paper', colors: ['#fbf8f4', '#b83d4b', '#47776c'], free: true },
+    { id: 'dark', name: 'Midnight Dark', colors: ['#14171c', '#e06d7a', '#72b09c'], free: true },
+    { id: 'forest', name: 'Forest Sage', colors: ['#f3f7f4', '#2f7d57', '#c89a2c'], free: false },
+    { id: 'ocean', name: 'Ocean Slate', colors: ['#f2f6fa', '#2563eb', '#0f766e'], free: false },
+    { id: 'sepia', name: 'Sepia Study', colors: ['#f5efe2', '#a65c2e', '#58724b'], free: false },
+    { id: 'sunset', name: 'Sunset Rose', colors: ['#fdf5f1', '#d95f36', '#4c7a6b'], free: false },
+  ];
+
+  const loadJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k)) ?? fb; } catch { return fb; } };
+  const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  const defaults = { theme: 'warm', defaultClass: 'all', defaultSort: 'appreciated', density: 'standard', doodles: true, reduceMotion: false };
+  let prefs = { ...defaults, ...loadJson(S_KEY, {}) };
+  let customClasses = Array.isArray(loadJson(C_KEY, [])) ? loadJson(C_KEY, []) : [];
+  let unlockedThemes = new Set(Array.isArray(loadJson(U_KEY, [])) ? loadJson(U_KEY, []) : []);
+  let pendingUnlockTheme = null;
+  let unlockTimer = null;
+
+  const $ = id => document.getElementById(id);
+  const allClasses = () => [...BASE_CLASSES, ...customClasses];
+  const isThemeUnlocked = t => t.free || unlockedThemes.has(t.id);
+
+  function applyPrefs() {
+    const themeObj = THEMES.find(t => t.id === prefs.theme) || THEMES[0];
+    const activeTheme = isThemeUnlocked(themeObj) ? themeObj.id : 'warm';
+    document.documentElement.setAttribute('data-theme', activeTheme);
+    document.body.dataset.density = prefs.density || 'standard';
+    document.body.dataset.doodles = prefs.doodles ? 'on' : 'off';
+    document.body.dataset.motion = prefs.reduceMotion ? 'reduced' : 'full';
+  }
+
+  function syncClassSelects(selectValue) {
+    const list = allClasses();
+    const filterEl = $('class-filter');
+    const uploadEl = $('class-input');
+    const reqEl = $('req-class-input');
+    const defEl = $('settings-default-class');
+    const currentFilter = selectValue ?? filterEl?.value ?? prefs.defaultClass ?? 'all';
+
+    if (filterEl) {
+      filterEl.innerHTML =
+        '<option value="all">Global (All classes)</option>' +
+        list.map(c => `<option value="${c.id.replace(/"/g, '&quot;')}">${c.name}</option>`).join('') +
+        '<option value="__new__">+ Create new class…</option>';
+      filterEl.value = list.some(c => c.id === currentFilter) ? currentFilter : 'all';
+    }
+    const clsOpts = '<option value="">Select class</option>' + list.map(c => `<option value="${c.id.replace(/"/g, '&quot;')}">${c.name}</option>`).join('');
+    if (uploadEl) {
+      const prev = uploadEl.value;
+      uploadEl.innerHTML = clsOpts;
+      if (prev && list.some(c => c.id === prev)) uploadEl.value = prev;
+    }
+    if (reqEl) {
+      const prev = reqEl.value;
+      reqEl.innerHTML = clsOpts;
+      if (prev && list.some(c => c.id === prev)) reqEl.value = prev;
+    }
+    if (defEl) {
+      defEl.innerHTML =
+        '<option value="all">Global (All classes)</option>' +
+        list.map(c => `<option value="${c.id.replace(/"/g, '&quot;')}">${c.name}</option>`).join('');
+      defEl.value = list.some(c => c.id === prefs.defaultClass) ? prefs.defaultClass : 'all';
+    }
+  }
+
+  function openAdUnlock(theme) {
+    pendingUnlockTheme = theme.id;
+    const modal = $('ad-unlock-overlay');
+    const btn = $('ad-unlock-confirm');
+    const heading = $('ad-unlock-heading');
+    if (heading) heading.textContent = `Unlock ${theme.name}`;
+    clearInterval(unlockTimer);
+    let left = 5;
+    btn.disabled = true;
+    btn.textContent = `Unlock in ${left}s…`;
+
+    // Trigger AdSense slot safely if script is active
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch {}
+
+    modal.hidden = false;
+    modal.classList.add('open');
+    document.body.classList.add('modal-open');
+
+    unlockTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(unlockTimer);
+        btn.disabled = false;
+        btn.textContent = `Unlock ${theme.name}`;
+      } else {
+        btn.textContent = `Unlock in ${left}s…`;
+      }
+    }, 1000);
+  }
+
+  function renderThemeGrid() {
+    const grid = $('theme-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    THEMES.forEach(t => {
+      const unlocked = isThemeUnlocked(t);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'theme-card' + (prefs.theme === t.id ? ' active' : '') + (unlocked ? '' : ' locked');
+      card.innerHTML =
+        `<div class="theme-swatch">${t.colors.map(c => `<span style="background:${c}"></span>`).join('')}</div>` +
+        `<strong>${t.name}</strong>` +
+        `<small>${t.free ? 'Free' : unlocked ? (prefs.theme === t.id ? 'Active' : 'Unlocked') : 'Watch ad to unlock'}</small>`;
+      card.addEventListener('click', () => {
+        if (!unlocked) { openAdUnlock(t); return; }
+        prefs.theme = t.id;
+        saveJson(S_KEY, prefs);
+        applyPrefs();
+        renderThemeGrid();
+      });
+      grid.append(card);
+    });
+  }
+
+  function refreshSettingsUI() {
+    renderThemeGrid();
+    syncClassSelects();
+    if ($('settings-lang')) $('settings-lang').value = localStorage.getItem('nnLang') || 'en';
+    if ($('settings-default-sort')) $('settings-default-sort').value = prefs.defaultSort;
+    if ($('settings-density')) $('settings-density').value = prefs.density;
+    if ($('settings-doodles')) $('settings-doodles').checked = Boolean(prefs.doodles);
+    if ($('settings-reduce-motion')) $('settings-reduce-motion').checked = Boolean(prefs.reduceMotion);
+  }
+
+  window.NNRefreshSettings = refreshSettingsUI;
+
+  // Bind controls
+  applyPrefs();
+  syncClassSelects(prefs.defaultClass);
+  if ($('sort-select') && prefs.defaultSort) $('sort-select').value = prefs.defaultSort;
+
+  $('settings-lang')?.addEventListener('change', e => window.NNSetLang?.(e.target.value));
+  $('settings-default-class')?.addEventListener('change', e => {
+    prefs.defaultClass = e.target.value;
+    saveJson(S_KEY, prefs);
+    if ($('class-filter')) { $('class-filter').value = prefs.defaultClass; $('class-filter').dispatchEvent(new Event('change')); }
+  });
+  $('settings-default-sort')?.addEventListener('change', e => {
+    prefs.defaultSort = e.target.value;
+    saveJson(S_KEY, prefs);
+    if ($('sort-select')) { $('sort-select').value = prefs.defaultSort; $('sort-select').dispatchEvent(new Event('change')); }
+  });
+  $('settings-density')?.addEventListener('change', e => {
+    prefs.density = e.target.value;
+    saveJson(S_KEY, prefs);
+    applyPrefs();
+  });
+  $('settings-doodles')?.addEventListener('change', e => {
+    prefs.doodles = e.target.checked;
+    saveJson(S_KEY, prefs);
+    applyPrefs();
+  });
+  $('settings-reduce-motion')?.addEventListener('change', e => {
+    prefs.reduceMotion = e.target.checked;
+    saveJson(S_KEY, prefs);
+    applyPrefs();
+  });
+  $('settings-reset-btn')?.addEventListener('click', () => {
+    prefs = { ...defaults };
+    saveJson(S_KEY, prefs);
+    applyPrefs();
+    window.NNSetLang?.('en');
+    refreshSettingsUI();
+  });
+
+  // Unlock theme button
+  $('ad-unlock-confirm')?.addEventListener('click', () => {
+    if (!pendingUnlockTheme) return;
+    unlockedThemes.add(pendingUnlockTheme);
+    saveJson(U_KEY, [...unlockedThemes]);
+    prefs.theme = pendingUnlockTheme;
+    saveJson(S_KEY, prefs);
+    pendingUnlockTheme = null;
+    applyPrefs();
+    renderThemeGrid();
+    const modal = $('ad-unlock-overlay');
+    modal.classList.remove('open');
+    modal.hidden = true;
+  });
+
+  // Trigger create class modal from #class-filter
+  $('class-filter')?.addEventListener('change', e => {
+    if (e.target.value === '__new__') {
+      e.target.value = prefs.defaultClass && prefs.defaultClass !== '__new__' ? prefs.defaultClass : 'all';
+      const cm = $('class-overlay');
+      cm.hidden = false;
+      cm.classList.add('open');
+      document.body.classList.add('modal-open');
+      $('new-class-name')?.focus();
+    }
+  });
+
+  // Handle create class submit
+  $('class-form')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const raw = ($('new-class-name')?.value || '').trim();
+    if (!raw) return;
+    const id = raw.replace(/^class\s+/i, '').trim() || raw;
+    const name = /^class\s+/i.test(raw) ? raw : raw;
+    if (!allClasses().some(c => c.id.toLowerCase() === id.toLowerCase() || c.name.toLowerCase() === name.toLowerCase())) {
+      customClasses.push({ id, name });
+      saveJson(C_KEY, customClasses);
+    }
+    e.target.reset();
+    const cm = $('class-overlay');
+    cm.classList.remove('open');
+    cm.hidden = true;
+    if (!document.querySelector('.overlay.open')) document.body.classList.remove('modal-open');
+    syncClassSelects(id);
+    if ($('class-filter')) $('class-filter').dispatchEvent(new Event('change'));
+  });
+
+  // Clean up timer if ad modal closed early
+  document.querySelectorAll('[data-close="ad-unlock-overlay"]').forEach(b => b.addEventListener('click', () => clearInterval(unlockTimer)));
+})();
 </script>
 
 
@@ -3356,28 +3881,53 @@ run();})();
     });
   })();
 
-  // Custom Install App (PWA) button
+  // Custom Install App (PWA) icon button — hidden automatically in installed app mode
   (() => {
     let deferredPrompt = null;
     const installBtn = document.getElementById('install-app-btn');
+    const isInstalledApp = () =>
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.matchMedia('(display-mode: minimal-ui)').matches ||
+      window.navigator.standalone === true;
+
+    const syncInstallVisibility = () => {
+      if (!installBtn) return;
+      installBtn.hidden = isInstalledApp() || !deferredPrompt;
+    };
+
+    if (installBtn && isInstalledApp()) {
+      installBtn.hidden = true;
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
+      if (isInstalledApp()) {
+        if (installBtn) installBtn.hidden = true;
+        return;
+      }
       deferredPrompt = e;
-      if (installBtn) installBtn.hidden = false;
+      syncInstallVisibility();
     });
+
     if (installBtn) {
       installBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
+        if (!deferredPrompt || isInstalledApp()) {
+          installBtn.hidden = true;
+          return;
+        }
         deferredPrompt.prompt();
         await deferredPrompt.userChoice;
         deferredPrompt = null;
         installBtn.hidden = true;
       });
     }
+
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       if (installBtn) installBtn.hidden = true;
     });
+    window.matchMedia('(display-mode: standalone)').addEventListener?.('change', syncInstallVisibility);
   })();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
