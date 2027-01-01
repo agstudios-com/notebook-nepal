@@ -2940,16 +2940,15 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           const pic=el('img',{alt:`Handwritten page ${i}`,loading:'lazy',src:img(n,'preview',i)});
           pic.className='note-page-thumb';
           const actions=el('div',{className:'note-page-actions'});
-          const preview=el('button',{type:'button',className:'page-icon-btn',textContent:'◉',title:`Preview page ${i}`,ariaLabel:`Preview page ${i}`});
+          const preview=el('button',{type:'button',className:'page-icon-btn',textContent:'◉',title:`Preview this page`,ariaLabel:`Preview this page`});
           preview.addEventListener('click',()=>showPagePreview(n,i));
-          const download=el('button',{type:'button',className:'page-icon-btn',textContent:'↓',title:`Download page ${i} · 1 point`,ariaLabel:`Download page ${i} for 1 point`});
+          const download=el('button',{type:'button',className:'page-icon-btn',textContent:'↓',title:`Download this page · 1 point`,ariaLabel:`Download this page for 1 point`});
           download.addEventListener('click',act('download-page-'+i,async()=>downloadOnePage(n,i)));
           actions.append(preview,download);row.append(label,actions,pic);list.append(row);
         }
         $('note-attachments').hidden=!n.pages;
-        $('download-note').textContent=n.unlocked?'Download pages':`Download pages (${n.pages} point${n.pages===1?'':'s'})`;
-        $('note-lock-box').hidden=n.unlocked;$('lock-title').textContent='These are small previews';
-        $('lock-desc').textContent='Unlock once to read and download the full pages.';$('lock-action-btn').textContent=`Download pages (${n.pages} point${n.pages===1?'':'s'})`;
+        $('download-note').textContent=`Download all ${n.pages} pages · ${n.pages} point${n.pages===1?'':'s'}`;
+        $('note-lock-box').hidden=true;
         $('comments-section').hidden=false;
       }
       async function openNote(n){fillNote(n);$('comments-list').innerHTML='';$('comments-count').textContent='0 comments';show($('note-overlay'));try{await drawComments();}catch(err){toast(err.message);}}
@@ -3023,13 +3022,28 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         return true;
       }
       on('lock-action-btn','click',act('unlock',async()=>{await unlock();}));
-      on('download-note','click',act('download',async()=>{
-        if(needLogin())return;const n=activeNote,total=Number(n.pages)||0;
-        if(!total)return;
-        if(!n.unlocked&&Number(user?.points||0)<total){toast(`Not enough points. You need ${total} points to download all ${total} pages.`);return;}
-        if(!await unlock())return;
-        for(let i=1;i<=total;i++)await savePage(n,i);
-        toast(`${total} pages downloaded.`);
+      on('download-note','click',act('download-all',async()=>{
+        if(needLogin())return;
+        const n=activeNote,total=Number(n?.pages)||0;
+        if(!n||!total)return;
+
+        // Check the full cost before starting so the user never gets a partial
+        // download simply because their point balance is too low.
+        const balance=Number(user?.points)||0;
+        if(balance<total){
+          const shortfall=total-balance;
+          toast(`Not enough points. This note has ${total} pages and costs ${total} points. You have ${balance} points and need ${shortfall} more.`);
+          return;
+        }
+
+        // Each page is charged individually by the server. The balance check
+        // above happens first, before any points are spent or files are saved.
+        for(let page=1;page<=total;page++){
+          await api('download-page',{id:n.id,page});
+          await savePage(n,page);
+        }
+        await refresh();
+        toast(`All ${total} pages downloaded. ${total} points spent.`);
       }));
       on('nice-work-btn','click',act('like',async()=>{if(needLogin())return;await api('like',{id:activeNote.id});await refresh();}));
       let armed;on('delete-note-btn','click',act('delete',async()=>{
