@@ -2092,11 +2092,6 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           <span class="points-badge" id="points-badge" hidden>
              <strong id="user-points">0</strong> pts
           </span>
-          <button class="btn btn-quiet" id="auth-btn" type="button">Sign in</button>
-          <button class="btn btn-quiet" id="profile-btn" type="button" hidden>
-            <span id="user-name">Account</span>
-          </button>
-          <button class="btn btn-quiet" id="signout-btn" type="button" hidden>Sign out</button>
           <button
             class="btn btn-quiet icon-btn"
             id="install-app-btn"
@@ -2114,6 +2109,11 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             aria-label="Change language"
             title="Change language"
           >नेपाली</button>
+          <button class="btn btn-quiet" id="auth-btn" type="button">Sign in</button>
+          <button class="btn btn-quiet" id="profile-btn" type="button" hidden>
+            <span id="user-name">Account</span>
+          </button>
+          <button class="btn btn-quiet" id="signout-btn" type="button" hidden>Sign out</button>
           <button
             class="btn btn-quiet icon-btn"
             id="settings-btn"
@@ -2160,6 +2160,12 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           </div>
           <div class="head-actions">
             <span class="count" id="results-count" aria-live="polite">Showing 0 notes</span>
+            <button class="btn btn-quiet btn-sm" id="saved-notes-btn" type="button">
+              ☆ Saved (<span id="saved-count">0</span>)
+            </button>
+            <button class="btn btn-quiet btn-sm" id="open-leaderboard-btn" type="button">
+              🏆 Top
+            </button>
             <button class="btn btn-quiet btn-sm" id="open-request-btn" type="button">
               Need this topic
             </button>
@@ -2307,6 +2313,8 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           <div class="settings-section">
             <h4 class="settings-title">Tools &amp; Support</h4>
             <div class="settings-actions-grid">
+              <button class="btn btn-quiet btn-sm" type="button" id="settings-history-btn">Points history &amp; alerts</button>
+              <button class="btn btn-quiet btn-sm" type="button" id="settings-leaderboard-btn">Top contributors</button>
               <button class="btn btn-quiet btn-sm" type="button" id="settings-gift-btn">Redeem gift code</button>
               <button class="btn btn-quiet btn-sm" type="button" id="settings-privacy-btn">Privacy Policy</button>
               <button class="btn btn-quiet btn-sm" type="button" id="settings-terms-btn">Terms &amp; Conditions</button>
@@ -2423,6 +2431,9 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
               </button>
               <button class="btn btn-quiet btn-sm" type="button" id="report-note-btn">
                  Report
+              </button>
+              <button class="btn btn-quiet btn-sm" type="button" id="bookmark-note-btn">
+                ☆ Save
               </button>
               <button class="btn btn-quiet btn-sm" type="button" id="share-note-btn">
                 Share link
@@ -2992,12 +3003,42 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             </div>
           </div>
 
+          <div class="profile-panel" id="notif-section" hidden>
+            <div class="badges-heading">
+              <h4>Notifications <span class="notif-dot" id="notif-dot" hidden></span></h4>
+              <button class="inline-link" type="button" id="clear-notif-btn">Mark all read</button>
+            </div>
+            <div class="mini-log-list" id="notif-list"></div>
+          </div>
+
+          <div class="profile-panel" id="points-history-section" hidden>
+            <div class="badges-heading">
+              <h4>Points History</h4>
+              <button class="inline-link" type="button" id="clear-history-btn">Clear</button>
+            </div>
+            <div class="mini-log-list" id="points-history-list"></div>
+          </div>
+
           <div class="form-actions">
             <button class="btn btn-quiet" type="button" data-close="profile-overlay">Close</button>
             <button class="btn btn-primary" type="button" id="follow-toggle-btn" hidden>
               Follow
             </button>
           </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Top Contributors Leaderboard Modal -->
+    <div class="overlay" id="leaderboard-overlay" role="dialog" aria-modal="true" aria-labelledby="leaderboard-heading" hidden>
+      <section class="dialog dialog-narrow">
+        <div class="dialog-head">
+          <h2 id="leaderboard-heading">Top Contributors</h2>
+          <button class="close" type="button" data-close="leaderboard-overlay" aria-label="Close">×</button>
+        </div>
+        <div class="dialog-body">
+          <p class="hint" style="margin:0 0 12px">Ranked by notes shared and appreciations received across Notebook Nepal.</p>
+          <div class="leaderboard-list" id="leaderboard-list"></div>
         </div>
       </section>
     </div>
@@ -3048,16 +3089,117 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
     (() => {
       const $=id=>document.getElementById(id), form=$('upload-form'), overlay=$('upload-overlay'), grid=$('notes-grid');
       const API='/api/index.php';
-      let notes=[], requests=[], user=null, activeNote=null, mine=false, selectedCover=null, selectedPages=[], googleReady=false, loadError='', publishController=null;
+      let notes=[], requests=[], user=null, activeNote=null, mine=false, savedOnly=false, selectedCover=null, selectedPages=[], googleReady=false, loadError='', publishController=null, lastKnownPoints=null;
+      const readLS=(k,fb)=>{try{return JSON.parse(localStorage.getItem(k))??fb;}catch{return fb;}};
+      const writeLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+      const getBookmarks=()=>new Set(readLS('nnBookmarks_v1',[]));
+      const saveBookmarks=s=>{writeLS('nnBookmarks_v1',[...s]);const sc=$('saved-count');if(sc)sc.textContent=s.size;};
+      const logPoint=(delta,label)=>{
+        if(!user)return;
+        const k='nnPointLog_v1:'+user.id;
+        const list=readLS(k,[]);
+        list.unshift({delta:Number(delta),label,at:new Date().toISOString()});
+        writeLS(k,list.slice(0,50));
+      };
+      const addNotif=(text,noteId=null)=>{
+        if(!user)return;
+        const k='nnNotifs_v1:'+user.id;
+        const list=readLS(k,[]);
+        if(noteId&&list.some(x=>x.noteId===String(noteId)))return;
+        list.unshift({text,noteId:noteId?String(noteId):null,read:false,at:new Date().toISOString()});
+        writeLS(k,list.slice(0,30));
+        syncNotifDot();
+      };
+      const syncNotifDot=()=>{
+        const dot=$('notif-dot');if(!dot||!user)return;
+        const list=readLS('nnNotifs_v1:'+user.id,[]);
+        dot.hidden=!list.some(x=>!x.read);
+      };
+      const checkWantedMatches=()=>{
+        if(!user||!notes.length)return;
+        const myReqs=readLS('nnMyRequests_v1:'+user.id,[]);
+        if(!myReqs.length)return;
+        for(const req of myReqs){
+          const rTitle=(req.title||'').toLowerCase().trim();
+          if(!rTitle)continue;
+          const match=notes.find(n=>
+            String(n.className)===String(req.cl)&&
+            n.ownerId!==user.id&&
+            (n.title.toLowerCase().includes(rTitle)||rTitle.split(/\s+/).filter(w=>w.length>3).some(w=>n.title.toLowerCase().includes(w)||(n.keywords||[]).join(' ').toLowerCase().includes(w)))
+          );
+          if(match&&!req.notified){
+            req.notified=true;
+            addNotif(`Wanted topic "${req.title}" was posted: ${match.title}`,match.id);
+            toast(`Wanted topic posted: "${match.title}"`);
+          }
+        }
+        writeLS('nnMyRequests_v1:'+user.id,myReqs);
+      };
+      const drawHistoryAndNotifs=()=>{
+        if(!user)return;
+        const hl=$('points-history-list'),nl=$('notif-list');
+        if(hl){
+          const h=readLS('nnPointLog_v1:'+user.id,[]);
+          hl.innerHTML=h.length?'':'<p class="hint">No point activity recorded yet on this device.</p>';
+          h.forEach(item=>{
+            const row=el('div',{className:'mini-log-item'});
+            const left=el('div',{});
+            left.append(el('span',{textContent:item.label}),el('small',{textContent:new Date(item.at).toLocaleString()}));
+            const pts=el('span',{className:'mini-log-pts '+(item.delta>=0?'pos':'neg'),textContent:(item.delta>=0?'+':'')+item.delta+' pt'});
+            row.append(left,pts);hl.append(row);
+          });
+        }
+        if(nl){
+          const nlist=readLS('nnNotifs_v1:'+user.id,[]);
+          nl.innerHTML=nlist.length?'':'<p class="hint">No notifications yet.</p>';
+          nlist.forEach(item=>{
+            const row=el('div',{className:'mini-log-item'});
+            const left=el('div',{});
+            left.append(el('span',{textContent:(item.read?'':'• ')+item.text}),el('small',{textContent:new Date(item.at).toLocaleString()}));
+            row.append(left);
+            if(item.noteId){
+              const openBtn=el('button',{type:'button',className:'inline-link',textContent:'View'});
+              openBtn.addEventListener('click',()=>{const target=notes.find(x=>String(x.id)===String(item.noteId));if(target){hide($('profile-overlay'));openNote(target);}});
+              row.append(openBtn);
+            }
+            nl.append(row);
+          });
+        }
+        syncNotifDot();
+      };
+      const drawLeaderboard=()=>{
+        const box=$('leaderboard-list');if(!box)return;
+        const map=new Map();
+        notes.forEach(n=>{
+          const id=String(n.ownerId||n.ownerName);
+          const cur=map.get(id)||{id:n.ownerId,name:n.ownerName||'Student',notes:0,likes:0};
+          cur.notes+=1;cur.likes+=Number(n.appreciations)||0;
+          map.set(id,cur);
+        });
+        const ranked=[...map.values()].sort((a,b)=>(b.notes*2+b.likes)-(a.notes*2+a.likes)).slice(0,10);
+        box.innerHTML=ranked.length?'':'<p class="hint">No contributors yet. Publish a note to be #1!</p>';
+        ranked.forEach((c,idx)=>{
+          const btn=el('button',{type:'button',className:'lb-row'});
+          btn.append(
+            el('span',{className:'lb-rank',textContent:String(idx+1)}),
+            Object.assign(el('span',{className:'lb-meta'}),{}),
+            el('span',{className:'lb-score',textContent:`${c.notes*2+c.likes} score`})
+          );
+          btn.querySelector('.lb-meta').append(el('strong',{textContent:c.name}),el('small',{textContent:`${c.notes} note${c.notes===1?'':'s'} · ${c.likes} appreciation${c.likes===1?'':'s'}`}));
+          btn.addEventListener('click',()=>{hide($('leaderboard-overlay'));profile(c.id,c.name);});
+          box.append(btn);
+        });
+      };
       const on=(id,ev,fn)=>$(id)?.addEventListener(ev,fn);
       const el=(t,props)=>Object.assign(document.createElement(t),props);
       const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,3500);};
       const show=e=>{if(e){e.hidden=false;e.classList.add('open');document.body.classList.add('modal-open');}};
       const hide=e=>{if(e){e.classList.remove('open');e.hidden=true;if(!document.querySelector('.overlay.open'))document.body.classList.remove('modal-open');}};
       async function api(action,data,query=''){
-        const opt={credentials:'same-origin'};
+        const opt={credentials:'same-origin',cache:'no-store'};
         if(data){const body=data instanceof FormData?data:new FormData();if(!(data instanceof FormData))for(const k in data)body.append(k,data[k]);Object.assign(opt,{method:'POST',body,headers:{'X-NN':'1'}});if(action==='publish'&&publishController)opt.signal=publishController.signal;}
-        let r,j;try{r=await fetch(`${API}?a=${action}${query}`,opt);j=await r.json();}catch(err){if(err?.name==='AbortError')throw err;throw new Error('Cannot reach the server. Please try again.');}
+        const bust=data?'':`&_t=${Date.now()}`;
+        let r,j;try{r=await fetch(`${API}?a=${action}${query}${bust}`,opt);j=await r.json();}catch(err){if(err?.name==='AbortError')throw err;throw new Error('Cannot reach the server. Please try again.');}
         if(!r.ok||j.error)throw new Error(j.error||'Server error. Please try again.');
         return j;
       }
@@ -3069,20 +3211,36 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       async function refresh(){
         try{const s=await api('state');notes=s.notes;requests=s.requests;user=s.user;loadError='';setupGoogle(s.googleClientId);}
         catch(err){loadError=err.message;}
-        drawUser();render();drawRequests();
+        if(user){
+          const curPts=Number(user.points??user.balance??0);
+          if(lastKnownPoints!==null&&curPts!==lastKnownPoints){
+            const diff=curPts-lastKnownPoints;
+            if(diff>0){logPoint(diff,'Points received (appreciations / bonus)');addNotif(`You received +${diff} point${diff===1?'':'s'}!`);}
+          }
+          lastKnownPoints=curPts;
+          checkWantedMatches();
+        }else{lastKnownPoints=null;}
+        saveBookmarks(getBookmarks());
+        drawUser();render();drawRequests();syncNotifDot();
         if(activeNote){const n=notes.find(x=>x.id===activeNote.id);if(n&&$('note-overlay').classList.contains('open'))fillNote(n);else if(!n)hide($('note-overlay'));}
         const deepNote=new URLSearchParams(location.search).get('note');
         if(deepNote&&!window.__nnOpenedDeepNote){const dn=notes.find(x=>String(x.id)===String(deepNote));if(dn){window.__nnOpenedDeepNote=true;openNote(dn);}}
       }
+      // Keep the balance badge synced directly with the server's user.points
       function drawUser(){
         $('auth-btn').hidden=!!user;$('profile-btn').hidden=!user;$('signout-btn').hidden=!user;$('points-badge').hidden=!user;
-        if(user){$('user-name').textContent=user.name;$('user-points').textContent=user.points;}else{mine=false;$('my-notes-btn')?.classList.remove('btn-primary');}
+        if(user){
+          const pts=Number(user.points??user.balance??0);
+          user.points=pts;
+          $('user-name').textContent=user.name;
+          $('user-points').textContent=pts;
+        }else{mine=false;$('my-notes-btn')?.classList.remove('btn-primary');}
       }
       function needLogin(){if(user)return false;show($('auth-overlay'));$('auth-status').textContent='Sign in to continue.';return true;}
 
       function render(){
-        const q=($('search').value||'').trim().toLowerCase(),cl=$('class-filter').value;
-        const list=notes.filter(n=>(!mine||n.ownerId===user?.id)&&(cl==='all'||n.className===cl)&&(!q||[n.title,n.description,(n.keywords||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+        const q=($('search').value||'').trim().toLowerCase(),cl=$('class-filter').value,bm=getBookmarks();
+        const list=notes.filter(n=>(!mine||n.ownerId===user?.id)&&(!savedOnly||bm.has(String(n.id)))&&(cl==='all'||n.className===cl)&&(!q||[n.title,n.description,(n.keywords||[]).join(' ')].join(' ').toLowerCase().includes(q)));
         list.sort((a,b)=>($('sort-select').value==='appreciated'?b.appreciations-a.appreciations:0)||b.createdAt.localeCompare(a.createdAt));
         grid.innerHTML='';
         if(!list.length){
@@ -3109,6 +3267,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         $('nice-work-count').textContent=n.appreciations;$('nice-work-btn').disabled=n.liked;$('note-author-btn').textContent=n.ownerName;
         $('note-date').textContent=' on '+new Date(n.createdAt).toLocaleDateString();$('delete-note-btn').hidden=!own;
         $('note-cover').innerHTML='';$('note-cover').append(el('img',{alt:'Cover',src:img(n,'cover')}));
+        const bmBtn=$('bookmark-note-btn');if(bmBtn){const saved=getBookmarks().has(String(n.id));bmBtn.textContent=saved?'★ Saved':'☆ Save';}
         const list=$('note-attachments-list');list.innerHTML='';
         if(canView){
           for(let i=1;i<=n.pages;i++){
@@ -3179,7 +3338,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           fd.append('cover',await shrink(selectedCover));for(const f of selectedPages){if(publishController.signal.aborted)throw new DOMException('Upload cancelled','AbortError');fd.append('pages[]',await shrink(f));}
           if(publishController.signal.aborted)throw new DOMException('Upload cancelled','AbortError');await api('publish',fd);
           form.reset();selectedCover=null;selectedPages=[];const p=$('image-preview');p.removeAttribute('src');p.style.display='none';if($('cover-meta'))$('cover-meta').textContent='No file selected';$('cover-zone')?.classList.remove('has-file');hide(overlay);
-          await refresh();toast('Your handwritten note was published. +1 point earned.');
+          await refresh();logPoint(1,`Published "${$('note-title-input').value.trim()||'note'}"`);toast('Your handwritten note was published. +1 point earned.');
         }catch(err){if(err?.name==='AbortError'){hide(overlay);toast('Upload cancelled.');return;}throw err;}finally{publishController=null;btn.disabled=false;btn.textContent='Publish note (+1 pt)';}
       }));
       on('cancel-upload-btn','click',()=>{if(publishController)publishController.abort();});
@@ -3209,6 +3368,8 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           return false;
         }
         await api('unlock',{id:activeNote.id});
+        logPoint(-1,`Unlocked "${activeNote.title||'note'}"`);
+        lastKnownPoints=Math.max(0,(Number(user.points)||0)-1);
         await refresh();
         toast('Note unlocked! 1 point spent.');
         return true;
@@ -3232,7 +3393,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       on('comment-form','submit',act('comment',async()=>{const text=$('comment-input').value.trim();if(!text||needLogin())return;await api('comment',{id:activeNote.id,text});$('comment-input').value='';await drawComments();}));
       $('req-class-input').innerHTML=$('class-input').innerHTML;
       on('open-request-btn','click',()=>{if(!needLogin())show($('request-overlay'));});
-      on('request-form','submit',act('request',async f=>{await api('request',{cl:$('req-class-input').value,title:$('req-title-input').value,detail:$('req-desc-input').value});f.reset();hide($('request-overlay'));await refresh();toast('Request posted.');}));
+      on('request-form','submit',act('request',async f=>{const reqCl=$('req-class-input').value,reqTitle=$('req-title-input').value.trim();await api('request',{cl:reqCl,title:reqTitle,detail:$('req-desc-input').value});if(user){const myReqs=readLS('nnMyRequests_v1:'+user.id,[]);myReqs.push({cl:reqCl,title:reqTitle,notified:false});writeLS('nnMyRequests_v1:'+user.id,myReqs);}f.reset();hide($('request-overlay'));await refresh();toast('Request posted. We’ll notify you when a matching note arrives.');}));
       on('report-note-btn','click',()=>{if(!needLogin())show($('report-overlay'));});
       on('report-form','submit',act('report',async f=>{await api('report',{id:activeNote.id,reason:$('report-reason').value,details:$('report-details').value});f.reset();hide($('report-overlay'));toast('Sent. A response can take up to 72 hours.');}));
       on('open-complaint','click',()=>show($('complaint-overlay')));
@@ -3285,7 +3446,14 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       on('open-rights-info','click',()=>show($('rights-overlay')));
       ['open-terms-footer','open-terms-auth','open-terms-upload'].forEach(i=>on(i,'click',()=>show($('terms-overlay'))));
       on('accept-terms-btn','click',()=>{$('auth-terms-checkbox').checked=true;hide($('terms-overlay'));});
-      const profile=(id,name)=>{const own=notes.filter(n=>n.ownerId===id);$('profile-name').textContent=name;$('profile-avatar').textContent=name.charAt(0).toUpperCase();$('profile-notes').textContent=own.length;$('profile-nice-works').textContent=own.reduce((a,n)=>a+n.appreciations,0);const rbox=$('referral-box');if(rbox){const isMe=user&&String(user.id)===String(id);rbox.hidden=!isMe;if(isMe)$('referral-link-input').value=`${location.origin}/?ref=${encodeURIComponent(user.id)}`;}show($('profile-overlay'));};
+      const profile=(id,name)=>{const own=notes.filter(n=>n.ownerId===id);$('profile-name').textContent=name;$('profile-avatar').textContent=name.charAt(0).toUpperCase();$('profile-notes').textContent=own.length;$('profile-nice-works').textContent=own.reduce((a,n)=>a+n.appreciations,0);const isMe=user&&String(user.id)===String(id);const rbox=$('referral-box');if(rbox){rbox.hidden=!isMe;if(isMe)$('referral-link-input').value=`${location.origin}/?ref=${encodeURIComponent(user.id)}`;}if($('notif-section'))$('notif-section').hidden=!isMe;if($('points-history-section'))$('points-history-section').hidden=!isMe;if(isMe)drawHistoryAndNotifs();show($('profile-overlay'));};
+      on('bookmark-note-btn','click',()=>{if(!activeNote)return;const bm=getBookmarks(),id=String(activeNote.id);if(bm.has(id)){bm.delete(id);toast('Removed from saved notes.');}else{bm.add(id);toast('Saved for later!');}saveBookmarks(bm);$('bookmark-note-btn').textContent=bm.has(id)?'★ Saved':'☆ Save';if(savedOnly)render();});
+      on('saved-notes-btn','click',()=>{savedOnly=!savedOnly;$('saved-notes-btn').classList.toggle('active',savedOnly);render();});
+      on('open-leaderboard-btn','click',()=>{drawLeaderboard();show($('leaderboard-overlay'));});
+      on('settings-leaderboard-btn','click',()=>{hide($('settings-overlay'));drawLeaderboard();show($('leaderboard-overlay'));});
+      on('settings-history-btn','click',()=>{if(!needLogin()){hide($('settings-overlay'));profile(user.id,user.name);}});
+      on('clear-notif-btn','click',()=>{if(!user)return;const list=readLS('nnNotifs_v1:'+user.id,[]).map(x=>({...x,read:true}));writeLS('nnNotifs_v1:'+user.id,list);drawHistoryAndNotifs();});
+      on('clear-history-btn','click',()=>{if(!user)return;writeLS('nnPointLog_v1:'+user.id,[]);drawHistoryAndNotifs();});
       on('profile-btn','click',()=>profile(user.id,user.name));
       on('note-author-btn','click',()=>profile(activeNote.ownerId,activeNote.ownerName));
       const route=()=>{const h=location.hash.slice(1);if(h==='privacy'||h==='terms')show($(h+'-overlay'));};addEventListener('hashchange',route);route();
@@ -3303,7 +3471,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       on('settings-btn','click',()=>{window.NNRefreshSettings?.();show($('settings-overlay'));});
       on('settings-new-class-btn','click',()=>{hide($('settings-overlay'));show($('class-overlay'));$('new-class-name')?.focus();});
       on('gift-form','submit',act('gift',async f=>{const st=$('gift-status');st.textContent='';
-        try{const r=await api('redeem',{code:$('gift-input').value});f.reset();hide($('gift-overlay'));await refresh();toast(`Code accepted. +${r.added} points.`);}catch(err){st.textContent=err.message;}}));
+        try{const r=await api('redeem',{code:$('gift-input').value});logPoint(Number(r.added)||0,'Redeemed gift code');f.reset();hide($('gift-overlay'));await refresh();toast(`Code accepted. +${r.added} points.`);}catch(err){st.textContent=err.message;}}));
       // Compress to at most about 200 KB
       async function shrink(file){if(file.size<=204800)return file;const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const c=document.createElement('canvas'),x=c.getContext('2d');let out;
         for(const side of [1600,1400,1200,1000,800,600]){const k=Math.min(1,side/Math.max(bmp.width,bmp.height));c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
@@ -3548,6 +3716,23 @@ body[data-density="compact"] .note-card img { height: 120px !important; object-f
 .note-preview-ad { position: relative; margin: 14px 0 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); overflow: hidden; }
 .note-preview-ad-compact { width: min(100%, 560px); margin: 4px 0 0; }
 .note-preview-ad-label { position: absolute; top: 4px; right: 6px; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); opacity: 0.75; pointer-events: none; z-index: 1; }
+.profile-panel { margin-top: 16px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.mini-log-list { display: grid; gap: 6px; max-height: 180px; overflow-y: auto; }
+.mini-log-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); font-size: 12px; }
+.mini-log-item small { color: var(--muted); font-size: 10.5px; display: block; }
+.mini-log-pts { font-weight: 800; white-space: nowrap; }
+.mini-log-pts.pos { color: var(--green); }
+.mini-log-pts.neg { color: var(--accent); }
+.notif-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-left: 5px; vertical-align: middle; }
+.leaderboard-list { display: grid; gap: 8px; }
+.lb-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); text-align: left; width: 100%; color: var(--ink); cursor: pointer; }
+.lb-row:hover { border-color: var(--accent); }
+.lb-rank { width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 12px; display: grid; place-items: center; flex: 0 0 28px; }
+.lb-meta { min-width: 0; flex: 1; }
+.lb-meta strong { display: block; font-size: 13px; }
+.lb-meta small { font-size: 11px; color: var(--muted); }
+.lb-score { font-size: 12px; font-weight: 800; color: var(--green); white-space: nowrap; }
+#saved-notes-btn.active { background: var(--accent-soft) !important; border-color: var(--accent) !important; color: var(--accent) !important; }
 
 @media (max-width: 560px) {
   .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
