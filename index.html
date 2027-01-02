@@ -2094,16 +2094,6 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           </span>
           <button
             class="btn btn-quiet icon-btn"
-            id="install-app-btn"
-            type="button"
-            aria-label="Install app"
-            title="Install app"
-            hidden
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-          </button>
-          <button
-            class="btn btn-quiet icon-btn"
             id="lang-toggle"
             type="button"
             aria-label="Change language"
@@ -2160,14 +2150,8 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           </div>
           <div class="head-actions">
             <span class="count" id="results-count" aria-live="polite">Showing 0 notes</span>
-            <button class="btn btn-quiet btn-sm" id="saved-notes-btn" type="button">
-              ☆ Saved (<span id="saved-count">0</span>)
-            </button>
-            <button class="btn btn-quiet btn-sm" id="open-leaderboard-btn" type="button">
-              🏆 Top
-            </button>
-            <button class="btn btn-quiet btn-sm" id="open-request-btn" type="button">
-              Need this topic
+            <button class="btn btn-quiet btn-sm" id="saved-notes-btn" type="button" aria-label="Saved notes" title="Saved notes">
+              ☆ <span class="saved-label">Saved </span>(<span id="saved-count">0</span>)
             </button>
           </div>
         </div>
@@ -2232,6 +2216,25 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           <button class="close" type="button" data-close="settings-overlay" aria-label="Close">×</button>
         </div>
         <div class="dialog-body settings-body">
+          <div class="settings-section">
+            <h4 class="settings-title">Community &amp; Requests</h4>
+            <div class="settings-actions-grid">
+              <button class="btn btn-quiet btn-sm" type="button" id="settings-request-btn">Need this topic</button>
+              <button class="btn btn-quiet btn-sm" type="button" id="settings-leaderboard-btn">🏆 Leaderboard</button>
+              <button
+                class="btn btn-quiet btn-sm"
+                id="install-app-btn"
+                type="button"
+                aria-label="Install app"
+                title="Install app"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span>Install app</span>
+              </button>
+            </div>
+          </div>
+
           <div class="settings-section">
             <h4 class="settings-title">Appearance &amp; Themes</h4>
             <p class="hint">Warm Paper &amp; Midnight Dark are free. Unlock extra themes by supporting with a quick ad view.</p>
@@ -2314,7 +2317,6 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             <h4 class="settings-title">Tools &amp; Support</h4>
             <div class="settings-actions-grid">
               <button class="btn btn-quiet btn-sm" type="button" id="settings-history-btn">Points history &amp; alerts</button>
-              <button class="btn btn-quiet btn-sm" type="button" id="settings-leaderboard-btn">Top contributors</button>
               <button class="btn btn-quiet btn-sm" type="button" id="settings-gift-btn">Redeem gift code</button>
               <button class="btn btn-quiet btn-sm" type="button" id="settings-privacy-btn">Privacy Policy</button>
               <button class="btn btn-quiet btn-sm" type="button" id="settings-terms-btn">Terms &amp; Conditions</button>
@@ -2427,16 +2429,19 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           <div class="dialog-actions">
             <div class="dialog-actions-left">
               <button class="like-btn" type="button" id="nice-work-btn">
-                 Nice work · <span id="nice-work-count">0</span>
-              </button>
-              <button class="btn btn-quiet btn-sm" type="button" id="report-note-btn">
-                 Report
+                ♥ <span class="action-label">Like</span> · <span id="nice-work-count">0</span>
               </button>
               <button class="btn btn-quiet btn-sm" type="button" id="bookmark-note-btn">
                 ☆ Save
               </button>
               <button class="btn btn-quiet btn-sm" type="button" id="share-note-btn">
-                Share link
+                Share
+              </button>
+              <button class="btn btn-quiet btn-sm" type="button" id="toggle-comments-btn" aria-expanded="false" aria-controls="comments-section">
+                Comments (<span id="comments-btn-count">0</span>)
+              </button>
+              <button class="btn btn-quiet btn-sm" type="button" id="report-note-btn">
+                Report
               </button>
             </div>
             <button class="btn btn-primary" type="button" id="download-note">
@@ -2444,17 +2449,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
             </button>
           </div>
 
-          <!-- Minimal display ad inside note preview -->
-          <div class="note-preview-ad" id="note-preview-ad" aria-label="Sponsored">
-            <span class="note-preview-ad-label">Ad</span>
-            <ins class="adsbygoogle"
-              style="display:block;min-height:60px"
-              data-ad-client="ca-pub-7364564743267391"
-              data-ad-format="horizontal"
-              data-full-width-responsive="true"></ins>
-          </div>
-
-          <!-- Comments & Q&A Section -->
+          <!-- Comments & Q&A Section (shown when clicking Comments) -->
           <section class="comments-section" id="comments-section" hidden>
             <div class="comments-head">
               <h4>Comments &amp; Q&amp;A</h4>
@@ -2469,7 +2464,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
                 required
                 placeholder="Ask a question, suggest a fix, or thank the author…"
               ></textarea>
-              <button class="btn btn-primary btn-sm" type="submit">Post</button>
+              <button class="btn btn-primary btn-sm comment-post-btn" type="submit">Post</button>
             </form>
             <div class="comments-list" id="comments-list"></div>
           </section>
@@ -2486,17 +2481,9 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         <div class="dialog-body page-preview-dialog-body">
           <div class="page-preview-frame page-preview-large protected-page" id="page-preview-stage">
             <img id="page-preview-image" alt="Watermarked handwritten note page preview" draggable="false" />
-            <span class="page-watermark">NOTEBOOK NEPAL · PREVIEW</span>
+            <span class="page-watermark" aria-hidden="true">NOTEBOOK NEPAL · PREVIEW</span>
           </div>
-          <p class="page-preview-hint">Preview · 4:3</p>
-          <div class="note-preview-ad note-preview-ad-compact" id="page-preview-ad" aria-label="Sponsored">
-            <span class="note-preview-ad-label">Ad</span>
-            <ins class="adsbygoogle"
-              style="display:block;min-height:50px"
-              data-ad-client="ca-pub-7364564743267391"
-              data-ad-format="horizontal"
-              data-full-width-responsive="true"></ins>
-          </div>
+          <p class="page-preview-hint">Preview</p>
         </div>
       </section>
     </div>
@@ -3310,14 +3297,15 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           $('lock-action-btn').textContent='Download pages (1 point)';
           $('download-note').textContent=n.unlocked?'Download pages':'Download pages (1 point)';
         }
-        $('comments-section').hidden=false;
-        if(window.adsbygoogle&&!$('note-preview-ad')?.dataset.loaded){try{window.adsbygoogle.push({});if($('note-preview-ad'))$('note-preview-ad').dataset.loaded='1';}catch{}}
+        $('comments-section').hidden=true;
+        $('toggle-comments-btn')?.setAttribute('aria-expanded','false');
       }
-      async function openNote(n){fillNote(n);$('comments-list').innerHTML='';$('comments-count').textContent='0 comments';show($('note-overlay'));try{await drawComments();}catch(err){toast(err.message);}}
+      async function openNote(n){fillNote(n);$('comments-list').innerHTML='';$('comments-count').textContent='0 comments';if($('comments-btn-count'))$('comments-btn-count').textContent='0';show($('note-overlay'));try{await drawComments();}catch(err){toast(err.message);}}
       async function drawComments(){
         const id=activeNote.id,{comments}=await api('comments',null,'&id='+id);if(activeNote.id!==id)return;
         const list=$('comments-list');list.innerHTML='';comments.forEach(c=>list.append(el('p',{className:'comment',textContent:`${c.by}: ${c.text}`})));
         $('comments-count').textContent=`${comments.length} comment${comments.length===1?'':'s'}`;
+        if($('comments-btn-count'))$('comments-btn-count').textContent=String(comments.length);
       }
       const drawRequests=()=>{const box=$('requests-list');box.hidden=!requests.length;box.innerHTML='';requests.forEach(x=>box.append(el('div',{className:'request-item',textContent:`Wanted, class ${x.cl}: ${x.title}${x.detail?' ('+x.detail+')':''}`})));};
 
@@ -3395,7 +3383,6 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         previewImage.onerror=()=>toast('This page preview could not be loaded. Please try again.');
         previewImage.src=img(n,'page',page);
         show($('page-preview-overlay'));
-        if(window.adsbygoogle&&!$('page-preview-ad')?.dataset.loaded){try{window.adsbygoogle.push({});if($('page-preview-ad'))$('page-preview-ad').dataset.loaded='1';}catch{}}
       }
       async function savePage(n,page){
         const r=await fetch(img(n,'page',page),{credentials:'same-origin'});
@@ -3437,8 +3424,16 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         await api('delete',{id:activeNote.id});armed=null;hide($('note-overlay'));await refresh();toast('Note deleted.');
       }));
       on('comment-form','submit',act('comment',async()=>{const text=$('comment-input').value.trim();if(!text||needLogin())return;await api('comment',{id:activeNote.id,text});$('comment-input').value='';await drawComments();}));
+      on('toggle-comments-btn','click',()=>{
+        const sec=$('comments-section'),btn=$('toggle-comments-btn');
+        if(!sec)return;
+        const willShow=sec.hidden;
+        sec.hidden=!willShow;
+        if(btn)btn.setAttribute('aria-expanded',String(willShow));
+        if(willShow){sec.scrollIntoView({behavior:'smooth',block:'nearest'});$('comment-input')?.focus();}
+      });
       $('req-class-input').innerHTML=$('class-input').innerHTML;
-      on('open-request-btn','click',()=>{if(!needLogin())show($('request-overlay'));});
+      on('settings-request-btn','click',()=>{hide($('settings-overlay'));if(!needLogin())show($('request-overlay'));});
       on('request-form','submit',act('request',async f=>{const reqCl=$('req-class-input').value,reqTitle=$('req-title-input').value.trim();await api('request',{cl:reqCl,title:reqTitle,detail:$('req-desc-input').value});if(user){const myReqs=readLS('nnMyRequests_v1:'+user.id,[]);myReqs.push({cl:reqCl,title:reqTitle,notified:false});writeLS('nnMyRequests_v1:'+user.id,myReqs);}f.reset();hide($('request-overlay'));await refresh();toast('Request posted. We’ll notify you when a matching note arrives.');}));
       on('report-note-btn','click',()=>{if(!needLogin())show($('report-overlay'));});
       on('report-form','submit',act('report',async f=>{await api('report',{id:activeNote.id,reason:$('report-reason').value,details:$('report-details').value});f.reset();hide($('report-overlay'));toast('Sent. A response can take up to 72 hours.');}));
@@ -3495,7 +3490,6 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
       const profile=(id,name)=>{const own=notes.filter(n=>n.ownerId===id);$('profile-name').textContent=name;$('profile-avatar').textContent=name.charAt(0).toUpperCase();$('profile-notes').textContent=own.length;$('profile-nice-works').textContent=own.reduce((a,n)=>a+n.appreciations,0);const isMe=user&&String(user.id)===String(id);const rbox=$('referral-box');if(rbox){rbox.hidden=!isMe;if(isMe)$('referral-link-input').value=`${location.origin}/?ref=${encodeURIComponent(user.id)}`;}if($('notif-section'))$('notif-section').hidden=!isMe;if($('points-history-section'))$('points-history-section').hidden=!isMe;if(isMe)drawHistoryAndNotifs();show($('profile-overlay'));};
       on('bookmark-note-btn','click',()=>{if(!activeNote)return;const bm=getBookmarks(),id=String(activeNote.id);if(bm.has(id)){bm.delete(id);toast('Removed from saved notes.');}else{bm.add(id);toast('Saved for later!');}saveBookmarks(bm);$('bookmark-note-btn').textContent=bm.has(id)?'★ Saved':'☆ Save';if(savedOnly)render();});
       on('saved-notes-btn','click',()=>{savedOnly=!savedOnly;$('saved-notes-btn').classList.toggle('active',savedOnly);render();});
-      on('open-leaderboard-btn','click',()=>{drawLeaderboard();show($('leaderboard-overlay'));});
       on('settings-leaderboard-btn','click',()=>{hide($('settings-overlay'));drawLeaderboard();show($('leaderboard-overlay'));});
       on('settings-history-btn','click',()=>{if(!needLogin()){hide($('settings-overlay'));profile(user.id,user.name);}});
       on('clear-notif-btn','click',()=>{if(!user)return;const list=readLS('nnNotifs_v1:'+user.id,[]).map(x=>({...x,read:true}));writeLS('nnNotifs_v1:'+user.id,list);drawHistoryAndNotifs();});
@@ -3816,16 +3810,37 @@ body[data-density="compact"] .note-card img { height: 120px !important; object-f
 .page-icon-btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .page-icon-btn:hover{border-color:var(--accent);color:var(--accent)}
 .note-page-thumb{display:block;width:100%;height:150px;object-fit:contain;background:var(--bg);border-radius:8px}
-.page-preview-dialog{width:min(720px,100%)}
-.page-preview-dialog-body{display:grid;justify-items:center;gap:10px}
-.page-preview-frame{width:min(100%,560px);aspect-ratio:4/3;background:var(--bg);display:grid;place-items:center;overflow:hidden;border-radius:10px;position:relative}
-.page-preview-frame img{width:100%;height:100%;object-fit:contain}
-.page-preview-frame .page-watermark{font-size:clamp(12px,2vw,18px)}
+.page-preview-dialog{width:min(760px,100%)}
+.page-preview-dialog-body{display:flex;flex-direction:column;align-items:center;gap:8px}
+.page-preview-frame{width:100%;max-height:76vh;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;position:relative;padding:6px}
+.page-preview-frame img{display:block;max-width:100%;max-height:calc(76vh - 12px);width:auto;height:auto;object-fit:contain;border-radius:6px}
+.page-preview-frame .page-watermark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:clamp(12px,2vw,18px);font-weight:800;letter-spacing:2px;color:rgba(41,54,75,.2);transform:rotate(-18deg);text-align:center;user-select:none}
 .page-preview-hint{margin:0;color:var(--muted);font-size:11px}
+
+/* Compact action bar & small comment Post button */
+.dialog-actions-left{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.comment-form .comment-post-btn,.comment-form button[type="submit"]{min-height:30px!important;height:30px!important;padding:4px 12px!important;font-size:12px!important;flex:0 0 auto!important;width:auto!important;align-self:flex-end!important;border-radius:7px!important}
+@media(max-width:640px){
+  .comment-form{flex-direction:row!important;align-items:flex-end!important}
+  .comment-form textarea{flex:1 1 auto;min-width:0}
+  .comment-form .comment-post-btn,.comment-form button[type="submit"]{min-height:30px!important;height:30px!important;padding:4px 12px!important;width:auto!important;flex:0 0 auto!important}
+  .dialog-actions-left{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+  .dialog-actions-left .like-btn,.dialog-actions-left .btn{padding:6px 10px!important;min-height:32px!important;font-size:12px!important;flex:0 0 auto!important}
+  .nav .nav-actions #saved-notes-btn{height:36px!important;min-height:36px!important;padding:0 9px!important;font-size:12px!important;white-space:nowrap!important;display:inline-flex!important;align-items:center!important;gap:3px!important}
+  .nav .nav-actions #saved-notes-btn .saved-label{display:none!important}
+}
+
+/* Guarantee hidden install button stays hidden even on mobile or installed PWA */
+.nav .nav-actions .icon-btn[hidden],
+#install-app-btn[hidden]{display:none!important}
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay){
+  #install-app-btn{display:none!important}
+}
+
 .thumb{aspect-ratio:3/4}
 .thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .thumb>button:not(.thumb.add){position:absolute;right:6px;top:6px;width:27px;height:27px;border:0;border-radius:50%;background:#fff;color:#a52f3c;font-size:19px;font-weight:700;line-height:1;box-shadow:0 2px 8px #0002;z-index:2}
-@media(max-width:640px){.note-page-thumb{height:135px}.page-preview-dialog{max-height:90vh}}
+@media(max-width:640px){.note-page-thumb{height:135px}.page-preview-dialog{max-height:92vh}.page-preview-frame{max-height:70vh}.page-preview-frame img{max-height:calc(70vh - 12px)}}
 </style>
 <script id="notebook-nepal-settings-controller">
 (() => {
@@ -4134,29 +4149,71 @@ body[data-density="compact"] .note-card img { height: 120px !important; object-f
     });
   })();
 
+  // Move Saved button into top nav (next to Install & Settings) on mobile layout
+  (() => {
+    const savedBtn = document.getElementById('saved-notes-btn');
+    const navActions = document.querySelector('.nav-actions');
+    const settingsBtn = document.getElementById('settings-btn');
+    const headActions = document.querySelector('.head-actions');
+    if (!savedBtn || !navActions || !headActions) return;
+    const mq = window.matchMedia('(max-width: 640px)');
+    const placeSaved = () => {
+      if (mq.matches) {
+        if (savedBtn.parentElement !== navActions) {
+          navActions.insertBefore(savedBtn, settingsBtn || null);
+        }
+      } else {
+        if (savedBtn.parentElement !== headActions) {
+          headActions.appendChild(savedBtn);
+        }
+      }
+    };
+    placeSaved();
+    mq.addEventListener?.('change', placeSaved);
+  })();
+
   // Custom Install App (PWA) icon button — hidden automatically in installed app mode
   (() => {
     let deferredPrompt = null;
     const installBtn = document.getElementById('install-app-btn');
-    const isInstalledApp = () =>
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.matchMedia('(display-mode: fullscreen)').matches ||
-      window.matchMedia('(display-mode: minimal-ui)').matches ||
-      window.navigator.standalone === true;
+    const isInstalledApp = () => {
+      let persisted = false;
+      try { persisted = localStorage.getItem('nnPwaInstalled') === '1'; } catch {}
+      return (
+        persisted ||
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches ||
+        window.matchMedia('(display-mode: window-controls-overlay)').matches ||
+        window.navigator.standalone === true ||
+        document.referrer.startsWith('android-app://')
+      );
+    };
+
+    const hideInstallBtn = () => {
+      if (!installBtn) return;
+      installBtn.hidden = true;
+      installBtn.style.setProperty('display', 'none', 'important');
+    };
 
     const syncInstallVisibility = () => {
       if (!installBtn) return;
-      installBtn.hidden = isInstalledApp() || !deferredPrompt;
+      if (isInstalledApp() || !deferredPrompt) {
+        hideInstallBtn();
+      } else {
+        installBtn.hidden = false;
+        installBtn.style.removeProperty('display');
+      }
     };
 
     if (installBtn && isInstalledApp()) {
-      installBtn.hidden = true;
+      hideInstallBtn();
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       if (isInstalledApp()) {
-        if (installBtn) installBtn.hidden = true;
+        hideInstallBtn();
         return;
       }
       deferredPrompt = e;
@@ -4166,19 +4223,23 @@ body[data-density="compact"] .note-card img { height: 120px !important; object-f
     if (installBtn) {
       installBtn.addEventListener('click', async () => {
         if (!deferredPrompt || isInstalledApp()) {
-          installBtn.hidden = true;
+          hideInstallBtn();
           return;
         }
         deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
+        const choice = await deferredPrompt.userChoice;
         deferredPrompt = null;
-        installBtn.hidden = true;
+        if (choice?.outcome === 'accepted') {
+          try { localStorage.setItem('nnPwaInstalled', '1'); } catch {}
+        }
+        hideInstallBtn();
       });
     }
 
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
-      if (installBtn) installBtn.hidden = true;
+      try { localStorage.setItem('nnPwaInstalled', '1'); } catch {}
+      hideInstallBtn();
     });
     window.matchMedia('(display-mode: standalone)').addEventListener?.('change', syncInstallVisibility);
   })();
