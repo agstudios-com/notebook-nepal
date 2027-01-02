@@ -4179,7 +4179,7 @@
             costs <strong>1 point per page</strong>.</li>
           <li>Every <strong>2 appreciations</strong> received awards the note author <strong>+1 point</strong>.</li>
 
-          <li>Points can be withdrawn as money at 100 points = NPR 10, with a minimum of NPR 50. Each request is
+          <li>Points can be withdrawn as money at 100 points = NPR 20, with a minimum of NPR 100. Each request is
             reviewed and paid manually, and may be rejected with the points refunded. Points gained by fake accounts or
             other misuse may be cancelled. Points and codes cannot be sold or transferred.</li>
         </ul>
@@ -6613,17 +6613,37 @@
 <!-- Notebook Nepal wallet -->
 <style>
 #nn-wallet-btn{font-weight:800;font-size:18px;min-width:40px}
-#nn-wallet{width:min(440px,94vw);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--white);color:var(--ink);box-shadow:var(--shadow)}
+#nn-wallet{position:relative;width:min(440px,94vw);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--white);color:var(--ink);box-shadow:var(--shadow)}
 #nn-wallet::backdrop{background:rgba(0,0,0,.55)}
-#nn-wallet h2,#nn-wallet h3{margin:0 0 8px}#nn-wallet h3{margin-top:18px;font-size:15px}
+.nn-wallet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#nn-wallet h2{margin:0}#nn-wallet h3{margin:18px 0 8px;font-size:15px}
+.nn-close-x{border:0;background:var(--bg);color:var(--ink);border-radius:50%;width:30px;height:30px;min-width:30px;font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0;flex:0 0 30px}
+.nn-close-x:hover{color:var(--accent)}
 #nn-wallet form{display:grid;gap:9px}#nn-wallet label{display:grid;gap:4px;font-size:13px;font-weight:600}
 #nn-wallet .field{width:100%}
 .nn-sum{font-size:26px;font-weight:800;color:var(--accent)}
+.nn-progress-wrap{margin:10px 0 6px}
+.nn-progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:5px}
+.nn-progress-track{width:100%;height:9px;border-radius:999px;background:var(--line);overflow:hidden}
+.nn-progress-fill{height:100%;width:0%;border-radius:999px;background:var(--accent);transition:width .25s ease}
+.nn-progress-fill.ready{background:var(--green)}
 .nn-row{border-top:1px solid var(--line);padding:8px 0;font-size:13px;overflow-wrap:anywhere}
 </style>
 <dialog id="nn-wallet" aria-labelledby="nn-title">
-  <h2 id="nn-title">Wallet</h2>
+  <div class="nn-wallet-head">
+    <h2 id="nn-title">Wallet</h2>
+    <button type="button" class="nn-close-x" id="nn-close-top" aria-label="Close" title="Close">×</button>
+  </div>
   <div class="nn-sum" id="nn-balance"></div>
+  <div class="nn-progress-wrap" id="nn-progress-wrap">
+    <div class="nn-progress-meta">
+      <span id="nn-progress-label">Progress to NPR 100 payout</span>
+      <span id="nn-progress-pct">0%</span>
+    </div>
+    <div class="nn-progress-track" role="progressbar" id="nn-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="nn-progress-fill" id="nn-progress-fill"></div>
+    </div>
+  </div>
   <div class="nn-row" id="nn-info"></div>
   <p id="nn-msg" role="status"></p>
   <h3>Request a payout</h3>
@@ -6668,14 +6688,22 @@
   const fields=()=>{$('nn-bank').hidden=$('nn-method').value!=='bank';$('nn-bank').style.display=$('nn-bank').hidden?'none':'';};
   async function load(){
     const w=await api('wallet');
+    const minNpr=Math.max(100,Number(w.minNpr)||100);
+    const avail=Math.max(0,Number(w.availableNpr)||0);
+    const pct=Math.min(100,Math.round((avail/minNpr)*100));
     $('user-points').textContent=w.points;
-    $('nn-balance').textContent=`NPR ${w.availableNpr}`;
-    $('nn-info').textContent=`${w.points} points. 100 points = NPR ${100/w.pointsPerNpr}. Minimum withdrawal NPR ${w.minNpr}. `+(w.uploadLimit===null?'Unlimited uploads.':`Uploads today: ${w.uploadsToday} of ${w.uploadLimit}.`);
-    $('nn-amount').min=w.minNpr;
+    $('nn-balance').textContent=`NPR ${avail}`;
+    const fill=$('nn-progress-fill'),bar=$('nn-progress-bar');
+    if(fill){fill.style.width=pct+'%';fill.classList.toggle('ready',avail>=minNpr);}
+    if(bar)bar.setAttribute('aria-valuenow',String(pct));
+    if($('nn-progress-pct'))$('nn-progress-pct').textContent=pct+'%';
+    if($('nn-progress-label'))$('nn-progress-label').textContent=avail>=minNpr?`Ready to withdraw (min NPR ${minNpr})`:`NPR ${avail} / NPR ${minNpr} minimum payout`;
+    $('nn-info').textContent=`${w.points} points. 100 points = NPR ${100/w.pointsPerNpr}. Minimum withdrawal NPR ${minNpr}. `+(w.uploadLimit===null?'Unlimited uploads.':`Uploads today: ${w.uploadsToday} of ${w.uploadLimit}.`);
+    $('nn-amount').min=minNpr;
     $('nn-pass').hidden=!w.needsPassword;$('nn-pass').style.display=w.needsPassword?'':'none';
     const open=w.payouts.some(p=>p.status==='pending'||p.status==='approved');
-    $('nn-send').disabled=open||w.availableNpr<w.minNpr;
-    $('nn-send').textContent=open?'A request is being processed':w.availableNpr<w.minNpr?'Not enough points yet':'Request payout';
+    $('nn-send').disabled=open||avail<minNpr;
+    $('nn-send').textContent=open?'A request is being processed':avail<minNpr?'Not enough points yet':'Request payout';
     $('nn-payouts').replaceChildren(...(w.payouts.length?w.payouts.map(p=>line(`#${p.id} · NPR ${p.npr} · ${names[p.method]} · ${states[p.status]} · ${day(p.updated)}`+(p.reference?` · Transaction ID: ${p.reference}`:'')+(p.status==='rejected'?` · Reason: ${p.note}. Points refunded.`:''))):[line('No payout requests yet.')]));
     $('nn-history').replaceChildren(...w.history.map(h=>line(`${day(h.created)} · ${reasons[h.reason]||h.reason} · ${h.delta>0?'+':''}${h.delta} · balance ${h.balance}`)));
   }
@@ -6689,6 +6717,7 @@
   }
   btn.onclick=async()=>{$('nn-msg').textContent='';fields();dlg.showModal();try{await load();}catch(e){$('nn-msg').textContent=e.message;}};
   $('nn-close').onclick=()=>dlg.close();
+  $('nn-close-top').onclick=()=>dlg.close();
   $('nn-method').onchange=fields;
   form.onsubmit=async e=>{
     e.preventDefault();$('nn-send').disabled=true;$('nn-msg').textContent='Sending…';
