@@ -3265,7 +3265,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           $('lock-title').textContent='Locked note';
           $('lock-desc').textContent=user
             ?`Spend 1 point to unlock and view all ${n.pages} page${n.pages===1?'':'s'} of this note. You have ${Number(user.points)||0} point${Number(user.points)===1?'':'s'}.`
-            :`Sign in and spend 1 point to unlock and view all ${n.pages} page${n.pages===1?'':'s'} of this note.`;
+            :`Sign in and spend 1 point to unlock and view and download all ${n.pages} page${n.pages===1?'':'s'} of this note.`;
           $('lock-action-btn').textContent='Download pages (1 point)';
         }
         $('comments-section').hidden=true;
