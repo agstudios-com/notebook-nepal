@@ -76,16 +76,19 @@ dialog form{display:grid;gap:10px}
     <strong>Edit note</strong>
     <input id="e-title" maxlength="90" aria-label="Title" required>
     <select id="e-class" aria-label="Class"></select>
+    <select id="e-type" aria-label="Post type"><option value="notes">Notes</option><option value="question">Question paper</option><option value="exercise">Exercise</option></select>
     <textarea id="e-desc" maxlength="200" rows="4" aria-label="Description" required></textarea>
     <span class="actions"><button class="primary" value="save">Save</button><button value="cancel" formnovalidate>Cancel</button></span>
   </form>
 </dialog>
+<dialog id="qr"><form method="dialog"><img id="qr-img" alt="Payment QR" style="width:100%;max-height:70vh;object-fit:contain"><button>Close</button></form></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e;};
-const TABS=['Overview','Notes','Users','Gift codes','Reports','Comments','Requests','Classes'];
+const TYPES={notes:'Notes',question:'Question paper',exercise:'Exercise'};
+const TABS=['Overview','Payouts','Notes','Users','Gift codes','Reports','Comments','Requests','Classes'];
 let data=null,tab='Overview';
 
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t.timer);t.timer=setTimeout(()=>t.hidden=true,5000);}
@@ -112,7 +115,7 @@ const tag=(text,cls='')=>el('span',{className:'tag '+cls,textContent:text});
 function noteCard(n){
   const left=10-n.admin_given,amount=el('input',{type:'number',min:1,max:left,value:left?1:0,ariaLabel:'Appreciations to give'});
   const give=button('Give','amber',()=>send('admin_give',{id:n.id,amount:amount.value},'Appreciations added.'));give.disabled=!left;
-  const c=card(n.title,`Class ${n.class} · ${n.pages} pages · ${n.appreciations} appreciations · ${day(n.created)}\nby ${n.owner} (${n.email})`,[
+  const c=card(n.title,`${TYPES[n.type]} · Class ${n.class} · ${n.pages} pages · ${n.appreciations} appreciations · ${day(n.created)}\nby ${n.owner} (${n.email})`,[
     amount,give,
     button(n.verified?'Unverify':'Verify','',()=>send('admin_verify',{id:n.id,verified:n.verified?0:1},'Saved.')),
     button('Edit','',()=>edit(n)),
@@ -122,9 +125,9 @@ function noteCard(n){
 }
 function edit(n){
   $('e-title').value=n.title;$('e-desc').value=n.description;
-  $('e-class').replaceChildren(...data.classNames.map(x=>new Option('Class '+x,x)));$('e-class').value=n.class;
+  $('e-class').replaceChildren(...data.classNames.map(x=>new Option('Class '+x,x)));$('e-class').value=n.class;$('e-type').value=n.type;
   const d=$('edit');d.returnValue='';
-  d.onclose=()=>{if(d.returnValue==='save')send('admin_edit_note',{id:n.id,title:$('e-title').value,description:$('e-desc').value,className:$('e-class').value},'Note updated.');};
+  d.onclose=()=>{if(d.returnValue==='save')send('admin_edit_note',{id:n.id,title:$('e-title').value,description:$('e-desc').value,className:$('e-class').value,type:$('e-type').value},'Note updated.');};
   d.showModal();
 }
 function userCard(u){
@@ -132,8 +135,9 @@ function userCard(u){
   return card(u.name,`${u.email}\n${u.points} points · ${u.notes} notes · joined ${day(u.created)}`,[
     amount,button('Apply','amber',()=>{if(amount.value)send('admin_points',{id:u.id,amount:amount.value},'Points updated.');}),
     button('Reset password','',()=>{if(confirm('Create a new temporary password for '+u.email+'?'))run(async()=>{const r=await api('admin_password',{email:u.email});prompt('Temporary password. Copy it and send it to the student:',r.password);});}),
+    button(u.unlimited?'Limit uploads':'Unlimited uploads','',()=>send('admin_unlimited',{id:u.id,unlimited:u.unlimited?0:1},'Saved.')),
     button(u.banned?'Unblock':'Block','',()=>send('admin_ban',{id:u.id,banned:u.banned?0:1},u.banned?'User unblocked.':'User blocked.')),
-    remove('Delete',`Delete ${u.email} and all their notes? This cannot be undone.`,'admin_delete_user',{id:u.id})],u.banned?[tag('Blocked','red')]:[]);
+    remove('Delete',`Delete ${u.email} and all their notes? This cannot be undone.`,'admin_delete_user',{id:u.id})],[...(u.unlimited?[tag('Unlimited uploads')]:[]),...(u.banned?[tag('Blocked','red')]:[])]);
 }
 function codeCard(c){
   const over=c.expires&&c.expires*1000<Date.now(),full=c.max_uses&&c.uses>=c.max_uses;
@@ -141,7 +145,19 @@ function codeCard(c){
     ...(c.code?[button('Copy','',()=>navigator.clipboard.writeText(c.code).then(()=>toast('Copied.'),()=>prompt('Copy this code:',c.code)))]:[]),
     remove('Delete','Delete this gift code?','admin_code_delete',{hash:c.hash})],over?[tag('Expired','red')]:full?[tag('Used up','red')]:[tag('Active')]);
 }
+const METHODS={esewa:'eSewa',khalti:'Khalti',fonepay:'Fonepay',bank:'Bank transfer'};
+function payoutCard(p){
+  const actions=[];
+  if(p.has_qr==1)actions.push(button('View QR','',()=>{$('qr-img').src='/api/index.php?a=qr&id='+p.id;$('qr').showModal();}));
+  if(p.status==='pending')actions.push(button('Approve','primary',()=>{if(confirm(`Approve NPR ${p.npr} for ${p.email}?`))send('admin_payout',{id:p.id,status:'approved'},'Approved. Now send the money, then mark it completed.');}));
+  if(p.status==='approved')actions.push(button('Mark completed','amber',()=>{const ref=prompt(`Send NPR ${p.npr} first. Then enter the transaction ID:`);if(ref&&ref.trim())send('admin_payout',{id:p.id,status:'completed',reference:ref},'Marked completed.');}));
+  if(p.status==='pending'||p.status==='approved')actions.push(button('Reject','danger',()=>{const why=prompt('Reason for rejecting (the student sees this). Points are refunded.');if(why&&why.trim())send('admin_payout',{id:p.id,status:'rejected',note:why},'Rejected and refunded.');}));
+  const detail=[`${METHODS[p.method]} · ${p.account_name}`,p.bank_name,p.account_id&&`Account: ${p.account_id}`,`${p.email} · ${p.points} points · requested ${new Date(p.created*1000).toLocaleString()}`,
+    p.reference&&`Transaction ID: ${p.reference}`,p.note&&`Reason: ${p.note}`,'Points history: '+p.sources.map(x=>`${x.reason.replace(/_/g,' ')} ${x.total>0?'+':''}${x.total}`).join(', ')].filter(Boolean).join('\n');
+  return card(`#${p.id} · NPR ${p.npr}`,detail,actions,[tag(p.status,p.status==='rejected'?'red':'')]);
+}
 const VIEWS={
+  'Payouts':['payouts',payoutCard],
   'Notes':['notes',noteCard],
   'Users':['users',userCard],
   'Gift codes':['codes',codeCard],
@@ -151,7 +167,7 @@ const VIEWS={
   'Classes':['classes',c=>card(c.name,'Added by a student',[remove('Delete','Delete this class?','admin_remove',{type:'class',id:c.id})])]
 };
 function draw(){
-  $('nav').replaceChildren(...TABS.map(t=>{const b=button(t==='Reports'&&data.reports.length?`Reports (${data.reports.length})`:t,'',()=>{tab=t;$('search').value='';draw();});if(t===tab)b.setAttribute('aria-current','page');return b;}));
+  $('nav').replaceChildren(...TABS.map(t=>{const open=data.payouts.filter(p=>p.status==='pending'||p.status==='approved').length;const b=button(t==='Reports'&&data.reports.length?`Reports (${data.reports.length})`:t==='Payouts'&&open?`Payouts (${open})`:t,'',()=>{tab=t;$('search').value='';draw();});if(t===tab)b.setAttribute('aria-current','page');return b;}));
   $('codeForm').hidden=tab!=='Gift codes';$('tools').hidden=tab==='Overview';
   if(tab==='Overview'){
     const stats=el('div',{className:'stats'});
