@@ -2145,7 +2145,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
           <div>
             <h2 id="library-heading">Explore the library</h2>
             <p id="library-subtitle">
-              Browse handwritten notes. 1 point to download, not 1 point to view. Notes from every class also appear in Global.
+              Browse handwritten notes. Unlock any note for 1 point. Notes from every class also appear in Global.
             </p>
           </div>
           <div class="head-actions">
@@ -2387,7 +2387,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
 
           <!-- Locked / Content Area -->
           <div id="note-lock-box" class="lock-box" hidden>
-            <div class="lock-title" id="lock-title">1 point to download, not 1 point to view</div>
+            <div class="lock-title" id="lock-title">Download pages for 1 point per page</div>
             <p class="lock-desc" id="lock-desc"></p>
             <button class="btn btn-primary" type="button" id="lock-action-btn"></button>
           </div>
@@ -2542,7 +2542,7 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
                 <span class="upload-zone-icon" aria-hidden="true">📄</span>
                 <span class="upload-zone-text"><strong>Tap to add note pages</strong><small>Select one or multiple photos (up to 18 pages)</small></span>
               </label>
-              <div class="hint">1 point to download, not 1 point to view.</div>
+              <div class="hint">Readers spend 1 point to unlock a note.</div>
               <div class="pending-attachments" id="pending-attachments" aria-live="polite"></div>
 <div id="zip-box" hidden><label for="zip-quality">Image quality</label> <output id="zip-q">75%</output>
 <input type="range" id="zip-quality" min="40" max="95" value="75">
@@ -3262,11 +3262,11 @@ body > :not(.study-doodles):not(.overlay):not(.toast):not(dialog) { position: re
         }else{
           $('note-attachments').hidden=true;
           $('note-lock-box').hidden=false;
-          $('lock-title').textContent='1 point to download, not 1 point to view';
+          $('lock-title').textContent='Locked note';
           $('lock-desc').textContent=user
-            ?`Viewing is free — 1 point to download (${n.pages} page${n.pages===1?'':'s'}). You have ${Number(user.points)||0} point${Number(user.points)===1?'':'s'}.`
-            :`Sign in — 1 point to download, not 1 point to view (${n.pages} page${n.pages===1?'':'s'}).`;
-          $('lock-action-btn').textContent='Download (1 point)';
+            ?`Spend 1 point to unlock and view all ${n.pages} page${n.pages===1?'':'s'} of this note. You have ${Number(user.points)||0} point${Number(user.points)===1?'':'s'}.`
+            :`Sign in and spend 1 point to unlock and view all ${n.pages} page${n.pages===1?'':'s'} of this note.`;
+          $('lock-action-btn').textContent='Download pages (1 point)';
         }
         $('comments-section').hidden=true;
         $('toggle-comments-btn')?.setAttribute('aria-expanded','false');
