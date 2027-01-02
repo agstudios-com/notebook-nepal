@@ -4924,7 +4924,6 @@
           const card = el('article', { className: 'note-card', tabIndex: 0 }); card.setAttribute('role', 'button');
           card.append(el('h3', { textContent: n.title }), el('div', { className: 'note-meta', textContent: `${({ question: 'Question paper', exercise: 'Exercise' })[n.type] || 'Notes'} · Class ${n.className} · ${new Date(n.createdAt).toLocaleDateString()} · ${n.pages} pages${n.verified ? ' · ✓ Verified' : ''}` }),
             el('img', { alt: 'Handwritten note cover', loading: 'lazy', src: img(n, 'cover') }), el('p', { textContent: n.description }));
-          if (n.keywords?.length) { const tags = el('div', { className: 'note-keywords' }); n.keywords.forEach(k => tags.append(el('span', { textContent: '#' + k }))); card.append(tags); }
           card.addEventListener('click', () => openNote(n));
           card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openNote(n); } });
           grid.append(card);
